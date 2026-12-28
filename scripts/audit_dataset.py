@@ -10,12 +10,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-# 严禁进入模型输入 X 的字段（发布后结果 + 离线打标尺子）
-FORBIDDEN_IN_X = {"eng_7d", "views_7d", "acct_hist_median_eng", "label"}
-# 约定属于 X 的字段
+# 严禁进入模型输入 X 的字段（发布后结果 + 标签）
+FORBIDDEN_IN_X = {"eng_7d", "views_7d", "ratio", "label"}
+# 约定属于 X 的字段（课程口径：账号此前历史中位数 acct_hist_median_eng 为合法 X）
 X_FIELDS = {
     "title", "title_len", "pub_hour", "duration_sec", "category",
-    "tag_track", "tag_audience", "tag_emotion",
+    "tag_track", "tag_audience", "tag_emotion", "acct_hist_median_eng",
 }
 # 需要的列
 REQUIRED = {
