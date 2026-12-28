@@ -8,7 +8,7 @@
 - 打标尺子 acct_hist_median_eng = 同账号按发布时间排序、此前最近 20 条 play 的中位数
 - ratio = eng_7d / (median + eps)，ratio >= 2.0 判爆(label=1)
 - 每个账号最早 20 条无"此前历史"，不作为样本
-- X 只含发布前可得字段；三维标签留给人工标注，此处留空
+- X 含发布前可得字段 + 账号此前历史中位数 acct_hist_median_eng（课程口径合法 X）；三维标签留给人工标注，此处留空
 - 脱敏：account_hash = md5(mid)，不输出 mid / 昵称 / bvid / 简介 / 封面
 """
 import csv
@@ -117,7 +117,7 @@ def main():
                 "tag_track": "",       # 留空，待人工标注
                 "tag_audience": "",    # 留空，待人工标注
                 "tag_emotion": "",     # 留空，待人工标注
-                "x_feature_list": "title;title_len;pub_hour;duration_sec;category",
+                "x_feature_list": "title;title_len;pub_hour;duration_sec;category;acct_hist_median_eng",
             })
             hist_play.append(play)
 
