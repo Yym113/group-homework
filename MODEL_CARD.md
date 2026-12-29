@@ -105,5 +105,6 @@
   - `results/dev_oof_predictions.csv`、`results/test_predictions.csv`：预测明细（供 #3 审计/误判归因）；
   - `results/feature_importance.csv`：LR 特征系数（仅作解释参考，非因果）；
   - `results/eval_brief.html`：可直接双击打开/打印的评测简报（浅色底，中国传统色配色，离线单文件）；
+  - `results/demo_estimator.html`：**离线实机演示页（发布前初筛试算）**，输入标题与账号/分区/时段/时长/三维标签，本地实时输出分数、判定、依据与复核风险提示；参数由 `scripts/export_demo_params.py` 导出到 `results/demo_params.json`，与主模型 `context_lr` 同参（仅上下文，不含标题语义，只取标题字数）；
   - `results/run_meta.json`：切分、模型、阈值、环境元信息。
-- **AI 辅助声明**：本文档与 `scripts/run_eval.py` 由 AI 辅助整理/编写，数值由本地脚本实际运行产出并由刘晓燕核查；模型结论与局限已如实披露，未虚构任何指标。
+- **AI 辅助声明**：本文档、`scripts/run_eval.py`、`scripts/export_demo_params.py` 与演示页由 AI 辅助整理/编写，数值由本地脚本实际运行产出并由刘晓燕核查；模型结论与局限已如实披露，未虚构任何指标。
