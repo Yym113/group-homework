@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B站短视频标题爆款预测 · 模型评测简报</title>
+<style>
+  :root{
+    /* 中国传统色：月白、宣纸、墨、朱砂、胭脂、靛青、竹青、缃色、赭石 */
+    --paper:#F5F0E4;
+    --card:#FFFDF8;
+    --ink:#27251F;
+    --ink-soft:#5B564B;
+    --muted:#8A8272;
+    --line:#DED4C1;
+    --zhusha:#B23A2E;      /* 朱砂 */
+    --yanzhi:#9C3D54;      /* 胭脂 */
+    --dianqing:#2F5D62;    /* 靛青 */
+    --zhuqing:#6F8F6A;     /* 竹青 */
+    --xiangse:#C99A2E;     /* 缃色 */
+    --zheshi:#8B5E3C;      /* 赭石 */
+    --yuebai:#DCE9E4;      /* 月白 */
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(220,233,228,.75), transparent 60%),
+      radial-gradient(900px 420px at 0% 0%, rgba(201,154,46,.10), transparent 55%),
+      var(--paper);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    line-height:1.75; font-size:15px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:44px 26px 64px}
+  .hero{position:relative; padding:8px 0 26px; border-bottom:1px solid var(--line)}
+  .seal{
+    position:absolute; right:2px; top:4px;
+    width:62px; height:62px; border:2px solid var(--zhusha);
+    color:var(--zhusha); border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:17px; font-weight:700; letter-spacing:2px; line-height:1.15;
+    text-align:center; background:rgba(178,58,46,.05);
+  }
+  .eyebrow{
+    margin:0 0 10px; color:var(--zhusha); font-weight:600;
+    font-size:13px; letter-spacing:.14em;
+  }
+  h1{
+    margin:0 0 14px; font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:36px; line-height:1.35; font-weight:700; letter-spacing:.01em;
+  }
+  h1 span{color:var(--dianqing)}
+  .sub{margin:0; color:var(--muted); font-size:13px}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 8px}
+  .chip{
+    background:var(--card); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px; font-size:13px; color:var(--ink-soft);
+  }
+  .chip b{color:var(--ink); font-weight:600}
+  section{margin-top:44px}
+  h2{
+    margin:0 0 6px; font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:23px; font-weight:700; letter-spacing:.01em;
+  }
+  h2::before{
+    content:""; display:inline-block; width:4px; height:20px;
+    background:var(--zhusha); vertical-align:-3px; margin-right:11px; border-radius:2px;
+  }
+  .lead{margin:6px 0 18px; color:var(--ink-soft); max-width:80ch}
+  .cards3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .tier{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:18px 18px 16px; position:relative; overflow:hidden;
+    box-shadow:0 8px 20px rgba(60,45,20,.04);
+  }
+  .tier::before{content:""; position:absolute; left:0; top:0; right:0; height:4px; background:var(--zheshi)}
+  .tier.ctx::before{background:var(--dianqing)}
+  .tier.full::before{background:var(--zhusha)}
+  .tier h3{margin:0 0 4px; font-size:16px; font-weight:700}
+  .tier .tag{font-size:12px; color:var(--muted)}
+  .big{font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:34px; line-height:1.25; margin:8px 0 0; font-weight:700}
+  .big small{font-family:inherit; font-size:13px; color:var(--muted); font-weight:400}
+  .kv{margin:10px 0 0; padding:0; list-style:none; font-size:13px; color:var(--ink-soft)}
+  .kv li{display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px dashed var(--line)}
+  .kv li:first-child{border-top:0}
+  .badge{display:inline-block; font-size:11px; color:#fff; background:var(--dianqing); padding:1px 7px; border-radius:3px; margin-left:6px; vertical-align:1px}
+  .bar{height:6px; background:#EEE7D9; border-radius:3px; margin-top:9px; overflow:hidden}
+  .bar > i{display:block; height:100%; border-radius:3px; background:var(--dianqing)}
+  .tier.full .bar > i{background:var(--zhusha)}
+  .tier.base .bar > i{background:var(--zheshi)}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:20px 22px; margin-top:16px; box-shadow:0 8px 20px rgba(60,45,20,.04);
+  }
+  .panel h4{margin:0 0 10px; font-size:15px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  th{font-weight:600; color:var(--ink-soft); background:rgba(222,212,193,.28); font-size:12px; letter-spacing:.04em}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  .hl{color:var(--zhusha); font-weight:700}
+  .hl2{color:var(--dianqing); font-weight:700}
+  .ok{color:var(--zhuqing); font-weight:700}
+  .note{font-size:12px; color:var(--muted); margin:10px 0 0}
+  .grid2{display:grid; grid-template-columns:1.15fr .85fr; gap:16px; margin-top:16px}
+  .cm-grid{display:grid; grid-template-columns:78px 1fr 1fr; gap:8px}
+  .cm-lab{display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--ink-soft); text-align:center}
+  .cm-cell{border-radius:7px; padding:13px 12px; border:1px solid rgba(0,0,0,.05)}
+  .cm-cell b{display:block; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:25px; line-height:1.2}
+  .cm-cell span{font-size:12px; color:var(--ink-soft)}
+  .cm-tp{background:rgba(111,143,106,.18)}
+  .cm-fn{background:rgba(178,58,46,.15)}
+  .cm-fp{background:rgba(201,154,46,.18)}
+  .cm-tn{background:rgba(220,233,228,.85)}
+  .cm-head{font-size:12px; color:var(--ink-soft); text-align:center; padding-bottom:2px}
+  .chart-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .legend{display:flex; gap:14px; font-size:12px; color:var(--ink-soft); flex-wrap:wrap}
+  .legend i{display:inline-block; width:18px; height:3px; border-radius:2px; vertical-align:3px; margin-right:5px}
+  svg.chart{width:100%; height:auto; display:block; margin-top:8px}
+  .finding{
+    border-left:3px solid var(--xiangse); background:rgba(201,154,46,.10);
+    padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:13.5px;
+  }
+  .finding b{color:var(--zhusha)}
+  .steps{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px 17px}
+  .step h4{margin:0 0 4px; font-size:14px}
+  .step p{margin:0; font-size:13px; color:var(--ink-soft)}
+  .footer{
+    margin-top:48px; padding-top:18px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-end;
+    font-size:12px; color:var(--muted)
+  }
+  .swatches{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .sw{display:inline-flex; align-items:center; gap:5px}
+  .sw i{width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.12); display:inline-block}
+  .mono{font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; color:var(--ink-soft)}
+  @media (max-width:780px){
+    .cards3,.grid2,.steps{grid-template-columns:1fr}
+    h1{font-size:30px}
+    .seal{display:none}
+    .wrap{padding:28px 16px 48px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none; padding:0}
+    .panel,.tier,.step{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="seal">标题<br>初筛</div>
+    <p class="eyebrow">B站短视频标题爆款预测 · 模型评测简报</p>
+    <h1>标题能不能爆？<br><span>先看它能否超过账号常态</span></h1>
+    <p class="sub">AI 辅助整理 · 本人已核查 ｜ 2026-12-29 ｜ Issue #2 建模评估（刘晓燕）</p>
+  </header>
+
+  <div class="chips">
+    <span class="chip">数据 <b>1071</b> 条</span>
+    <span class="chip">账号 <b>14</b> 个</span>
+    <span class="chip">开发集 <b>857</b> 条</span>
+    <span class="chip">锁定测试集 <b>214</b> 条</span>
+    <span class="chip">测试集正例率 <b>25.2%</b></span>
+    <span class="chip">测试期 <b>2026-10-30 至 12-21</b></span>
+  </div>
+
+  <section>
+    <h2>一、三档对照：比全判 0 好，但仍是弱信号</h2>
+    <p class="lead">同一测试集（214 条、正例 54 条）上比较三档。主对照统一用逻辑回归，阈值由开发集 OOF 预测选出。</p>
+    <div class="cards3">
+      <div class="tier base">
+        <h3>最笨基线</h3>
+        <p class="tag">全判 0（多数类）</p>
+        <p class="big">0.428 <small>Macro-F1</small></p>
+        <ul class="kv">
+          <li><span>准确率</span><b>74.8%</b></li>
+          <li><span>召回率</span><b>0.0%</b></li>
+          <li><span>命中</span><b>0 / 54</b></li>
+        </ul>
+        <div class="bar"><i style="width:61%"></i></div>
+        <p class="note">54 条正例全部漏掉，只靠多数类撑起准确率。</p>
+      </div>
+      <div class="tier ctx">
+        <h3>仅上下文 <span class="badge">主模型</span></h3>
+        <p class="tag">长度 · 时段 · 时长 · 分区 · 三维标签 · 账号历史中位互动</p>
+        <p class="big">0.577 <small>Macro-F1</small></p>
+        <ul class="kv">
+          <li><span>AUC</span><b>0.675</b></li>
+          <li><span>精确率 / 召回率</span><b>35.5% / 70.4%</b></li>
+          <li><span>命中</span><b>38 / 54</b></li>
+        </ul>
+        <div class="bar"><i style="width:82.4%"></i></div>
+        <p class="note">阈值 0.60；混淆矩阵：TP 38 · FP 69 · FN 16 · TN 91。</p>
+      </div>
+      <div class="tier full">
+        <h3>上下文 + 标题文本</h3>
+        <p class="tag">上一档 + 标题字符 1–3 gram TF-IDF</p>
+        <p class="big">0.591 <small>Macro-F1</small></p>
+        <ul class="kv">
+          <li><span>AUC</span><b>0.660</b></li>
+          <li><span>精确率 / 召回率</span><b>36.9% / 75.9%</b></li>
+          <li><span>命中</span><b>41 / 54</b></li>
+        </ul>
+        <div class="bar"><i style="width:84.4%"></i></div>
+        <p class="note">阈值 0.54；Macro-F1 高 0.014，但 AUC 反而低 0.015。</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h4>两个模型 × 两档特征（锁定测试集）</h4>
+        <table>
+          <thead>
+            <tr><th>档位</th><th>模型</th><th class="num">阈值</th><th class="num">Macro-F1</th><th class="num">精确率</th><th class="num">召回率</th><th class="num">AUC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>仅上下文</td><td>逻辑回归 LR</td><td class="num">0.60</td><td class="num hl2">0.577</td><td class="num">0.355</td><td class="num">0.704</td><td class="num hl2">0.675</td></tr>
+            <tr><td>仅上下文</td><td>梯度提升树 HGB</td><td class="num">0.45</td><td class="num">0.522</td><td class="num">0.289</td><td class="num">0.444</td><td class="num">0.566</td></tr>
+            <tr><td>上下文+标题</td><td>逻辑回归 LR</td><td class="num">0.54</td><td class="num hl">0.591</td><td class="num">0.369</td><td class="num">0.759</td><td class="num">0.660</td></tr>
+            <tr><td>上下文+标题</td><td>梯度提升树 HGB</td><td class="num">0.33</td><td class="num">0.512</td><td class="num">0.297</td><td class="num">0.611</td><td class="num">0.609</td></tr>
+          </tbody>
+        </table>
+        <p class="note">阈值均为开发集 5 折 OOF（按账号分组）选出。开发集 5 折上仅上下文 LR 的 AUC = 0.605 ± 0.049，优于 HGB（0.558 ± 0.041）。</p>
+      </div>
+      <div class="panel">
+        <h4>主模型混淆矩阵（仅上下文 LR，阈值 0.60）</h4>
+        <div class="cm-grid" style="margin-top:12px">
+          <div></div>
+          <div class="cm-head">预测为爆</div>
+          <div class="cm-head">预测为普通</div>
+          <div class="cm-lab">实际为爆<br>（54 条）</div>
+          <div class="cm-cell cm-tp"><b>38</b><span>正确命中 TP</span></div>
+          <div class="cm-cell cm-fn"><b>16</b><span>漏报 FN</span></div>
+          <div class="cm-lab">实际为普通<br>（160 条）</div>
+          <div class="cm-cell cm-fp"><b>69</b><span>误报 FP</span></div>
+          <div class="cm-cell cm-tn"><b>91</b><span>正确放行 TN</span></div>
+        </div>
+        <p class="note">把 54 条正例中的 38 条排在阈值之上；代价是 69 条普通样本被标成“值得优先打磨”。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、阈值取舍：0.60 是在开发集上选的折中</h2>
+    <p class="lead">分数阈值越低，召回越高、误报越多。下图为仅上下文 LR 在<strong>开发集 OOF（857 条）</strong>上的扫描结果；测试集只用最终阈值评估一次。</p>
+    <div class="panel">
+      <div class="chart-head">
+        <div class="legend">
+          <span><i style="background:#B23A2E"></i>Macro-F1</span>
+          <span><i style="background:#2F5D62"></i>精确率</span>
+          <span><i style="background:#6F8F6A"></i>召回率</span>
+        </div>
+        <div class="note" style="margin:0">虚线：开发集选出阈值 0.60</div>
+      </div>
+      <svg class="chart" viewBox="0 0 660 250" role="img" aria-label="阈值扫描折线图">
+        <!-- 网格 -->
+        <g stroke="#E4DAC8" stroke-width="1">
+          <line x1="46" y1="16" x2="642" y2="16"/>
+          <line x1="46" y1="64.5" x2="642" y2="64.5"/>
+          <line x1="46" y1="113" x2="642" y2="113"/>
+          <line x1="46" y1="161.5" x2="642" y2="161.5"/>
+          <line x1="46" y1="210" x2="642" y2="210"/>
+        </g>
+        <g fill="#8A8272" font-size="11" text-anchor="end">
+          <text x="38" y="20">1.0</text>
+          <text x="38" y="68.5">0.75</text>
+          <text x="38" y="117">0.50</text>
+          <text x="38" y="165.5">0.25</text>
+          <text x="38" y="214">0</text>
+        </g>
+        <g fill="#8A8272" font-size="11" text-anchor="middle">
+          <text x="79.1" y="230">0.10</text>
+          <text x="145.3" y="230">0.20</text>
+          <text x="211.6" y="230">0.30</text>
+          <text x="277.8" y="230">0.40</text>
+          <text x="344.0" y="230">0.50</text>
+          <text x="410.2" y="230">0.60</text>
+          <text x="476.4" y="230">0.70</text>
+          <text x="542.7" y="230">0.80</text>
+          <text x="608.9" y="230">0.90</text>
+        </g>
+        <!-- 选中阈值 -->
+        <line x1="410.2" y1="16" x2="410.2" y2="210" stroke="#9C3D54" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="410.2" y="11" fill="#9C3D54" font-size="11" text-anchor="middle">0.60</text>
+        <!-- Macro-F1 -->
+        <path d="M79.1 166.0 L112.2 160.1 L145.3 157.2 L178.4 150.7 L211.6 144.5 L244.7 134.7 L277.8 122.4 L310.9 113.4 L344.0 108.3 L377.1 104.9 L410.2 97.0 L443.3 100.1 L476.4 104.7 L509.6 110.7 L542.7 116.1 L575.8 120.8 L608.9 124.7"
+              fill="none" stroke="#B23A2E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Precision -->
+        <path d="M79.1 155.1 L112.2 155.1 L145.3 155.6 L178.4 155.1 L211.6 154.6 L244.7 153.8 L277.8 150.4 L310.9 148.0 L344.0 146.8 L377.1 145.3 L410.2 133.5 L443.3 129.0 L476.4 126.3 L509.6 129.4 L542.7 120.1 L575.8 117.2 L608.9 88.8"
+              fill="none" stroke="#2F5D62" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Recall -->
+        <path d="M79.1 18.4 L112.2 18.4 L145.3 25.0 L178.4 30.7 L211.6 37.2 L244.7 50.2 L277.8 59.2 L310.9 75.5 L344.0 95.9 L377.1 120.3 L410.2 130.9 L443.3 156.2 L476.4 171.7 L509.6 183.9 L542.7 194.5 L575.8 201.0 L608.9 205.9"
+              fill="none" stroke="#6F8F6A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="410.2" cy="97.0" r="4" fill="#B23A2E" stroke="#FFFDF8" stroke-width="1.5"/>
+      </svg>
+      <div class="finding">
+        在开发集上，阈值 <b>0.60</b> 让 Macro-F1 达到最高的 0.583（OOF，857 条）；此时精确率约 0.394、召回约 0.408。
+        阈值调到 0.50 时召回升到 0.588、精确率降到 0.326；调到 0.70 时精确率升到 0.431、召回只剩 0.197。
+        到了锁死测试集，0.60 阈值给出 Macro-F1 0.577、精确率 0.355、召回 0.704——说明阈值在时间后移后会有波动，上线需要按新数据重新校准。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、分组审计：小号被高估，大号全部漏报</h2>
+    <p class="lead">按测试样本的账号历史中位互动三分位分组，主模型（仅上下文 LR，阈值 0.60）的表现差异很大。</p>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>账号体量分组（历史中位互动）</th><th class="num">样本数</th><th class="num">正例</th>
+            <th class="num">误报率 FPR</th><th class="num">漏报率 FNR</th><th class="num">Macro-F1</th><th>主要问题</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>小号组</b><br><span class="note">692.5 – 1,334.5</span></td>
+            <td class="num">75</td><td class="num">27</td>
+            <td class="num hl">91.7%</td><td class="num">3.7%</td><td class="num">0.344</td>
+            <td>几乎样样都判“会爆”，普通样本大量误报</td>
+          </tr>
+          <tr>
+            <td><b>中号组</b><br><span class="note">1,402.5 – 20,056</span></td>
+            <td class="num">69</td><td class="num">20</td>
+            <td class="num">40.8%</td><td class="num">40.0%</td><td class="num">0.568</td>
+            <td>表现居中</td>
+          </tr>
+          <tr>
+            <td><b>大号组</b><br><span class="note">24,101 – 693,946.5</span></td>
+            <td class="num">70</td><td class="num">7</td>
+            <td class="num">7.9%</td><td class="num hl">100.0%</td><td class="num">0.453</td>
+            <td><b>7 条正例全部漏掉</b>：模型一律不看好大号翻倍</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="finding">
+        原因在特征：模型给“账号历史中位互动”的系数为负（log 后系数约 −1.37），学到的是
+        <b>“历史中位越低，越容易超过 2 倍”</b>。这符合 <code>ratio</code> 的定义，但意味着分数不能跨账号比较——
+        同一分数对小号和大号的含义完全不同。正式的分组审计、边界清单与 ≥20 条误报漏报归因由 #3 郭櫻继续完成，
+        建模侧已提供逐条预测明细 <span class="mono">results/test_predictions.csv</span>。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>四、结论与上线边界</h2>
+    <div class="steps">
+      <div class="step">
+        <h4>能做什么</h4>
+        <p>在同一账号内给候选标题做粗排：按分数取前 10%（22 条）时，命中的正例占 40.9%，约是基准正例率 25.2% 的 1.6 倍；适合运营先看前排、再人工判断。</p>
+      </div>
+      <div class="step">
+        <h4>不能做什么</h4>
+        <p>AUC 0.660–0.675 只算略优于随机，不能承诺“必爆”；标题文本带来的提升很小（Macro-F1 +0.014、AUC −0.015），不能当成核心卖点；不能跨账号比分数。</p>
+      </div>
+      <div class="step">
+        <h4>最大风险</h4>
+        <p>模型高度依赖账号历史中位互动：小号组误报率 91.7%，大号组正例漏报率 100%。上线前需要按账号分层校准，或把“账号体量”从特征里拆开单独评估。</p>
+      </div>
+      <div class="step">
+        <h4>接下来</h4>
+        <p>郭櫻完成 20 条纯人工盲测（先记忆时）与分组误差审计；等组长把数据表（PR #7）合入 main 后，把模型脚本与结果 PR 关联 Issue #2；用下一批新数据验证标题文本是否有增量。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <div>复现：<span class="mono">py -3.12 scripts/run_eval.py</span></div>
+      <div>结果文件：<span class="mono">results/*.csv · results/run_meta.json</span> ｜ 说明：<span class="mono">MODEL_CARD.md</span></div>
+      <div style="margin-top:5px">配色取意：朱砂 · 胭脂 · 靛青 · 竹青 · 缃色 · 赭石 · 月白</div>
+    </div>
+    <div class="swatches" aria-label="中国传统色配色">
+      <span class="sw"><i style="background:#B23A2E"></i>朱砂</span>
+      <span class="sw"><i style="background:#9C3D54"></i>胭脂</span>
+      <span class="sw"><i style="background:#2F5D62"></i>靛青</span>
+      <span class="sw"><i style="background:#6F8F6A"></i>竹青</span>
+      <span class="sw"><i style="background:#C99A2E"></i>缃色</span>
+      <span class="sw"><i style="background:#8B5E3C"></i>赭石</span>
+      <span class="sw"><i style="background:#DCE9E4"></i>月白</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
