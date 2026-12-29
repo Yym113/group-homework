@@ -6,13 +6,13 @@
 <title>B站短视频标题爆款预测 · 模型评测简报</title>
 <style>
   :root{
-    /* 中国传统色：月白、宣纸、墨、朱砂、胭脂、靛青、竹青、缃色、赭石 */
-    --paper:#F5F0E4;
-    --card:#FFFDF8;
-    --ink:#27251F;
-    --ink-soft:#5B564B;
-    --muted:#8A8272;
-    --line:#DED4C1;
+    /* 双色背景：月白 + 藕荷；文字墨色，点缀沿用朱砂、靛青、竹青、缃色 */
+    --paper:#E8ECE9;
+    --card:#FBFDFC;
+    --ink:#262522;
+    --ink-soft:#535650;
+    --muted:#7E847E;
+    --line:#C9D7D1;
     --zhusha:#B23A2E;      /* 朱砂 */
     --yanzhi:#9C3D54;      /* 胭脂 */
     --dianqing:#2F5D62;    /* 靛青 */
@@ -20,15 +20,14 @@
     --xiangse:#C99A2E;     /* 缃色 */
     --zheshi:#8B5E3C;      /* 赭石 */
     --yuebai:#DCE9E4;      /* 月白 */
+    --ouhe:#EBDDE0;        /* 藕荷 */
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0; color:var(--ink);
-    background:
-      radial-gradient(1200px 500px at 85% -10%, rgba(220,233,228,.75), transparent 60%),
-      radial-gradient(900px 420px at 0% 0%, rgba(201,154,46,.10), transparent 55%),
-      var(--paper);
+    background: linear-gradient(150deg, var(--yuebai) 0%, #E3EAE5 52%, var(--ouhe) 100%);
+    background-attachment:fixed;
     font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
     line-height:1.75; font-size:15px;
   }
@@ -41,7 +40,7 @@
     display:flex; align-items:center; justify-content:center;
     font-family:"Noto Serif SC","Songti SC","SimSun",serif;
     font-size:17px; font-weight:700; letter-spacing:2px; line-height:1.15;
-    text-align:center; background:rgba(178,58,46,.05);
+    text-align:center; background:rgba(178,58,46,.04);
   }
   .eyebrow{
     margin:0 0 10px; color:var(--zhusha); font-weight:600;
@@ -73,7 +72,7 @@
   .tier{
     background:var(--card); border:1px solid var(--line); border-radius:10px;
     padding:18px 18px 16px; position:relative; overflow:hidden;
-    box-shadow:0 8px 20px rgba(60,45,20,.04);
+    box-shadow:0 8px 20px rgba(45,75,70,.05);
   }
   .tier::before{content:""; position:absolute; left:0; top:0; right:0; height:4px; background:var(--zheshi)}
   .tier.ctx::before{background:var(--dianqing)}
@@ -86,18 +85,18 @@
   .kv li{display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px dashed var(--line)}
   .kv li:first-child{border-top:0}
   .badge{display:inline-block; font-size:11px; color:#fff; background:var(--dianqing); padding:1px 7px; border-radius:3px; margin-left:6px; vertical-align:1px}
-  .bar{height:6px; background:#EEE7D9; border-radius:3px; margin-top:9px; overflow:hidden}
+  .bar{height:6px; background:#DCE5E0; border-radius:3px; margin-top:9px; overflow:hidden}
   .bar > i{display:block; height:100%; border-radius:3px; background:var(--dianqing)}
   .tier.full .bar > i{background:var(--zhusha)}
   .tier.base .bar > i{background:var(--zheshi)}
   .panel{
     background:var(--card); border:1px solid var(--line); border-radius:10px;
-    padding:20px 22px; margin-top:16px; box-shadow:0 8px 20px rgba(60,45,20,.04);
+    padding:20px 22px; margin-top:16px; box-shadow:0 8px 20px rgba(45,75,70,.05);
   }
   .panel h4{margin:0 0 10px; font-size:15px}
   table{width:100%; border-collapse:collapse; font-size:13px}
   th,td{padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
-  th{font-weight:600; color:var(--ink-soft); background:rgba(222,212,193,.28); font-size:12px; letter-spacing:.04em}
+  th{font-weight:600; color:var(--ink-soft); background:rgba(196,214,208,.32); font-size:12px; letter-spacing:.04em}
   td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
   tr:last-child td{border-bottom:0}
   .hl{color:var(--zhusha); font-weight:700}
@@ -113,7 +112,7 @@
   .cm-tp{background:rgba(111,143,106,.18)}
   .cm-fn{background:rgba(178,58,46,.15)}
   .cm-fp{background:rgba(201,154,46,.18)}
-  .cm-tn{background:rgba(220,233,228,.85)}
+  .cm-tn{background:rgba(228,239,234,.9)}
   .cm-head{font-size:12px; color:var(--ink-soft); text-align:center; padding-bottom:2px}
   .chart-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
   .legend{display:flex; gap:14px; font-size:12px; color:var(--ink-soft); flex-wrap:wrap}
@@ -133,9 +132,6 @@
     display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-end;
     font-size:12px; color:var(--muted)
   }
-  .swatches{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-  .sw{display:inline-flex; align-items:center; gap:5px}
-  .sw i{width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.12); display:inline-block}
   .mono{font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; color:var(--ink-soft)}
   @media (max-width:780px){
     .cards3,.grid2,.steps{grid-template-columns:1fr}
@@ -259,7 +255,7 @@
       </div>
       <svg class="chart" viewBox="0 0 660 250" role="img" aria-label="阈值扫描折线图">
         <!-- 网格 -->
-        <g stroke="#E4DAC8" stroke-width="1">
+        <g stroke="#CFDCD7" stroke-width="1">
           <line x1="46" y1="16" x2="642" y2="16"/>
           <line x1="46" y1="64.5" x2="642" y2="64.5"/>
           <line x1="46" y1="113" x2="642" y2="113"/>
@@ -373,16 +369,6 @@
     <div>
       <div>复现：<span class="mono">py -3.12 scripts/run_eval.py</span></div>
       <div>结果文件：<span class="mono">results/*.csv · results/run_meta.json</span> ｜ 说明：<span class="mono">MODEL_CARD.md</span></div>
-      <div style="margin-top:5px">配色取意：朱砂 · 胭脂 · 靛青 · 竹青 · 缃色 · 赭石 · 月白</div>
-    </div>
-    <div class="swatches" aria-label="中国传统色配色">
-      <span class="sw"><i style="background:#B23A2E"></i>朱砂</span>
-      <span class="sw"><i style="background:#9C3D54"></i>胭脂</span>
-      <span class="sw"><i style="background:#2F5D62"></i>靛青</span>
-      <span class="sw"><i style="background:#6F8F6A"></i>竹青</span>
-      <span class="sw"><i style="background:#C99A2E"></i>缃色</span>
-      <span class="sw"><i style="background:#8B5E3C"></i>赭石</span>
-      <span class="sw"><i style="background:#DCE9E4"></i>月白</span>
     </div>
   </footer>
 
