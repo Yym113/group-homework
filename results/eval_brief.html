@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B站短视频标题爆款预测 · 模型评测简报</title>
+<style>
+  :root{
+    /* 双色背景：月白 + 藕荷；文字墨色，点缀沿用朱砂、靛青、竹青、缃色 */
+    --paper:#E8ECE9;
+    --card:#FBFDFC;
+    --ink:#262522;
+    --ink-soft:#535650;
+    --muted:#7E847E;
+    --line:#C9D7D1;
+    --zhusha:#B23A2E;      /* 朱砂 */
+    --yanzhi:#9C3D54;      /* 胭脂 */
+    --dianqing:#2F5D62;    /* 靛青 */
+    --zhuqing:#6F8F6A;     /* 竹青 */
+    --xiangse:#C99A2E;     /* 缃色 */
+    --zheshi:#8B5E3C;      /* 赭石 */
+    --yuebai:#DCE9E4;      /* 月白 */
+    --ouhe:#EBDDE0;        /* 藕荷 */
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    background: linear-gradient(150deg, var(--yuebai) 0%, #E3EAE5 52%, var(--ouhe) 100%);
+    background-attachment:fixed;
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    line-height:1.75; font-size:15px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:44px 26px 64px}
+  .hero{position:relative; padding:8px 0 26px; border-bottom:1px solid var(--line)}
+  .seal{
+    position:absolute; right:2px; top:4px;
+    width:62px; height:62px; border:2px solid var(--zhusha);
+    color:var(--zhusha); border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:17px; font-weight:700; letter-spacing:2px; line-height:1.15;
+    text-align:center; background:rgba(178,58,46,.04);
+  }
+  .eyebrow{
+    margin:0 0 10px; color:var(--zhusha); font-weight:600;
+    font-size:13px; letter-spacing:.14em;
+  }
+  h1{
+    margin:0 0 14px; font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:36px; line-height:1.35; font-weight:700; letter-spacing:.01em;
+  }
+  h1 span{color:var(--dianqing)}
+  .sub{margin:0; color:var(--muted); font-size:13px}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 8px}
+  .chip{
+    background:var(--card); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px; font-size:13px; color:var(--ink-soft);
+  }
+  .chip b{color:var(--ink); font-weight:600}
+  section{margin-top:44px}
+  h2{
+    margin:0 0 6px; font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:23px; font-weight:700; letter-spacing:.01em;
+  }
+  h2::before{
+    content:""; display:inline-block; width:4px; height:20px;
+    background:var(--zhusha); vertical-align:-3px; margin-right:11px; border-radius:2px;
+  }
+  .lead{margin:6px 0 18px; color:var(--ink-soft); max-width:80ch}
+  .cards3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .tier{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:18px 18px 16px; position:relative; overflow:hidden;
+    box-shadow:0 8px 20px rgba(45,75,70,.05);
+  }
+  .tier::before{content:""; position:absolute; left:0; top:0; right:0; height:4px; background:var(--zheshi)}
+  .tier.ctx::before{background:var(--dianqing)}
+  .tier.full::before{background:var(--zhusha)}
+  .tier h3{margin:0 0 4px; font-size:16px; font-weight:700}
+  .tier .tag{font-size:12px; color:var(--muted)}
+  .big{font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:34px; line-height:1.25; margin:8px 0 0; font-weight:700}
+  .big small{font-family:inherit; font-size:13px; color:var(--muted); font-weight:400}
+  .kv{margin:10px 0 0; padding:0; list-style:none; font-size:13px; color:var(--ink-soft)}
+  .kv li{display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px dashed var(--line)}
+  .kv li:first-child{border-top:0}
+  .badge{display:inline-block; font-size:11px; color:#fff; background:var(--dianqing); padding:1px 7px; border-radius:3px; margin-left:6px; vertical-align:1px}
+  .bar{height:6px; background:#DCE5E0; border-radius:3px; margin-top:9px; overflow:hidden}
+  .bar > i{display:block; height:100%; border-radius:3px; background:var(--dianqing)}
+  .tier.full .bar > i{background:var(--zhusha)}
+  .tier.base .bar > i{background:var(--zheshi)}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:20px 22px; margin-top:16px; box-shadow:0 8px 20px rgba(45,75,70,.05);
+  }
+  .panel h4{margin:0 0 10px; font-size:15px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  th{font-weight:600; color:var(--ink-soft); background:rgba(196,214,208,.32); font-size:12px; letter-spacing:.04em}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  .hl{color:var(--zhusha); font-weight:700}
+  .hl2{color:var(--dianqing); font-weight:700}
+  .ok{color:var(--zhuqing); font-weight:700}
+  .note{font-size:12px; color:var(--muted); margin:10px 0 0}
+  .grid2{display:grid; grid-template-columns:1.15fr .85fr; gap:16px; margin-top:16px}
+  .cm-grid{display:grid; grid-template-columns:78px 1fr 1fr; gap:8px}
+  .cm-lab{display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--ink-soft); text-align:center}
+  .cm-cell{border-radius:7px; padding:13px 12px; border:1px solid rgba(0,0,0,.05)}
+  .cm-cell b{display:block; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:25px; line-height:1.2}
+  .cm-cell span{font-size:12px; color:var(--ink-soft)}
+  .cm-tp{background:rgba(111,143,106,.18)}
+  .cm-fn{background:rgba(178,58,46,.15)}
+  .cm-fp{background:rgba(201,154,46,.18)}
+  .cm-tn{background:rgba(228,239,234,.9)}
+  .cm-head{font-size:12px; color:var(--ink-soft); text-align:center; padding-bottom:2px}
+  .chart-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .legend{display:flex; gap:14px; font-size:12px; color:var(--ink-soft); flex-wrap:wrap}
+  .legend i{display:inline-block; width:18px; height:3px; border-radius:2px; vertical-align:3px; margin-right:5px}
+  svg.chart{width:100%; height:auto; display:block; margin-top:8px}
+  .finding{
+    border-left:3px solid var(--xiangse); background:rgba(201,154,46,.10);
+    padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:13.5px;
+  }
+  .finding b{color:var(--zhusha)}
+  .steps{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px 17px}
+  .step h4{margin:0 0 4px; font-size:14px}
+  .step p{margin:0; font-size:13px; color:var(--ink-soft)}
+  .footer{
+    margin-top:48px; padding-top:18px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-end;
+    font-size:12px; color:var(--muted)
+  }
+  .mono{font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; color:var(--ink-soft)}
+  .tuner{
+    margin-top:14px; padding:14px 16px; border:1px solid var(--line);
+    border-radius:8px; background:#F4F9F7;
+  }
+  .tuner-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .tuner-row label{font-size:13px; font-weight:600; color:var(--ink)}
+  #thrRange{flex:1; min-width:200px; accent-color:var(--dianqing); cursor:pointer}
+  #thrVal{
+    font-family:ui-monospace,Consolas,"Courier New",monospace;
+    font-size:16px; font-weight:700; color:var(--dianqing); min-width:2.4em; text-align:right;
+  }
+  .tuner-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:7px; padding:9px 12px}
+  .stat span{display:block; font-size:12px; color:var(--muted)}
+  .stat b{display:block; margin-top:2px; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:21px; line-height:1.2}
+  .stat b.dq{color:var(--dianqing)}
+  @media (max-width:780px){
+    .cards3,.grid2,.steps{grid-template-columns:1fr}
+    .tuner-stats{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:30px}
+    .seal{display:none}
+    .wrap{padding:28px 16px 48px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none; padding:0}
+    .panel,.tier,.step{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="seal">标题<br>初筛</div>
+    <p class="eyebrow">B站短视频标题爆款预测 · 模型评测简报</p>
+    <h1>标题能不能爆？<br><span>先看它能否超过账号常态</span></h1>
+    <p class="sub">AI 辅助整理 · 本人已核查 ｜ 2026-12-29 ｜ Issue #2 建模评估（刘晓燕）</p>
+  </header>
+
+  <div class="chips">
+    <span class="chip">数据 <b>1071</b> 条</span>
+    <span class="chip">账号 <b>14</b> 个</span>
+    <span class="chip">开发集 <b>857</b> 条</span>
+    <span class="chip">锁定测试集 <b>214</b> 条</span>
+    <span class="chip">测试集正例率 <b>25.2%</b></span>
+    <span class="chip">测试期 <b>2026-10-30 至 12-21</b></span>
+  </div>
+
+  <section>
+    <h2>一、三档对照：上下文特征带来主要提升</h2>
+    <p class="lead">同一测试集（214 条、正例 54 条）上比较三档。主对照统一用逻辑回归，阈值由开发集 OOF 预测选出。</p>
+    <div class="cards3">
+      <div class="tier base">
+        <h3>最笨基线</h3>
+        <p class="tag">全判 0（多数类）</p>
+        <p class="big">0.428 <small>Macro-F1</small></p>
+        <ul class="kv">
+          <li><span>准确率</span><b>74.8%</b></li>
+          <li><span>召回率</span><b>0.0%</b></li>
+          <li><span>命中</span><b>0 / 54</b></li>
+        </ul>
+        <div class="bar"><i style="width:61%"></i></div>
+        <p class="note">54 条正例全部漏掉，只靠多数类撑起准确率。</p>
+      </div>
+      <div class="tier ctx">
+        <h3>仅上下文 <span class="badge">主模型</span></h3>
+        <p class="tag">长度 · 时段 · 时长 · 分区 · 三维标签 · 账号历史中位互动</p>
+        <p class="big">0.577 <small>Macro-F1</small></p>
+        <ul class="kv">
+          <li><span>AUC</span><b>0.675</b></li>
+          <li><span>精确率 / 召回率</span><b>35.5% / 70.4%</b></li>
+          <li><span>命中</span><b>38 / 54</b></li>
+        </ul>
+        <div class="bar"><i style="width:82.4%"></i></div>
+        <p class="note">阈值 0.60；混淆矩阵：TP 38 · FP 69 · FN 16 · TN 91。</p>
+      </div>
+      <div class="tier full">
+        <h3>上下文 + 标题文本</h3>
+        <p class="tag">上一档 + 标题字符 1–3 gram TF-IDF</p>
+        <p class="big">0.591 <small>Macro-F1</small></p>
+        <ul class="kv">
+          <li><span>AUC</span><b>0.660</b></li>
+          <li><span>精确率 / 召回率</span><b>36.9% / 75.9%</b></li>
+          <li><span>命中</span><b>41 / 54</b></li>
+        </ul>
+        <div class="bar"><i style="width:84.4%"></i></div>
+        <p class="note">阈值 0.54；Macro-F1 高 0.014，但 AUC 反而低 0.015。</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h4>两个模型 × 两档特征（锁定测试集）</h4>
+        <table>
+          <thead>
+            <tr><th>档位</th><th>模型</th><th class="num">阈值</th><th class="num">Macro-F1</th><th class="num">精确率</th><th class="num">召回率</th><th class="num">AUC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>仅上下文</td><td>逻辑回归 LR</td><td class="num">0.60</td><td class="num hl2">0.577</td><td class="num">0.355</td><td class="num">0.704</td><td class="num hl2">0.675</td></tr>
+            <tr><td>仅上下文</td><td>梯度提升树 HGB</td><td class="num">0.45</td><td class="num">0.522</td><td class="num">0.289</td><td class="num">0.444</td><td class="num">0.566</td></tr>
+            <tr><td>上下文+标题</td><td>逻辑回归 LR</td><td class="num">0.54</td><td class="num hl">0.591</td><td class="num">0.369</td><td class="num">0.759</td><td class="num">0.660</td></tr>
+            <tr><td>上下文+标题</td><td>梯度提升树 HGB</td><td class="num">0.33</td><td class="num">0.512</td><td class="num">0.297</td><td class="num">0.611</td><td class="num">0.609</td></tr>
+          </tbody>
+        </table>
+        <p class="note">阈值均为开发集 5 折 OOF（按账号分组）选出。开发集 5 折上仅上下文 LR 的 AUC = 0.605 ± 0.049，优于 HGB（0.558 ± 0.041）。</p>
+      </div>
+      <div class="panel">
+        <h4>主模型混淆矩阵（仅上下文 LR，阈值 0.60）</h4>
+        <div class="cm-grid" style="margin-top:12px">
+          <div></div>
+          <div class="cm-head">预测为爆</div>
+          <div class="cm-head">预测为普通</div>
+          <div class="cm-lab">实际为爆<br>（54 条）</div>
+          <div class="cm-cell cm-tp"><b>38</b><span>正确命中 TP</span></div>
+          <div class="cm-cell cm-fn"><b>16</b><span>漏报 FN</span></div>
+          <div class="cm-lab">实际为普通<br>（160 条）</div>
+          <div class="cm-cell cm-fp"><b>69</b><span>误报 FP</span></div>
+          <div class="cm-cell cm-tn"><b>91</b><span>正确放行 TN</span></div>
+        </div>
+        <p class="note">把 54 条正例中的 38 条排在阈值之上；代价是 69 条普通样本被标成“值得优先打磨”。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、阈值取舍：0.60 是在开发集上选的折中</h2>
+    <p class="lead">分数阈值越低，召回越高、误报越多。下图为仅上下文 LR 在<strong>开发集 OOF（857 条）</strong>上的扫描结果；测试集只用最终阈值评估一次。</p>
+    <div class="panel">
+      <div class="chart-head">
+        <div class="legend">
+          <span><i style="background:#B23A2E"></i>Macro-F1</span>
+          <span><i style="background:#2F5D62"></i>精确率</span>
+          <span><i style="background:#6F8F6A"></i>召回率</span>
+        </div>
+        <div class="note" style="margin:0">虚线：开发集选出阈值 0.60</div>
+      </div>
+      <svg class="chart" viewBox="0 0 660 250" role="img" aria-label="阈值扫描折线图">
+        <!-- 网格 -->
+        <g stroke="#CFDCD7" stroke-width="1">
+          <line x1="46" y1="16" x2="642" y2="16"/>
+          <line x1="46" y1="64.5" x2="642" y2="64.5"/>
+          <line x1="46" y1="113" x2="642" y2="113"/>
+          <line x1="46" y1="161.5" x2="642" y2="161.5"/>
+          <line x1="46" y1="210" x2="642" y2="210"/>
+        </g>
+        <g fill="#8A8272" font-size="11" text-anchor="end">
+          <text x="38" y="20">1.0</text>
+          <text x="38" y="68.5">0.75</text>
+          <text x="38" y="117">0.50</text>
+          <text x="38" y="165.5">0.25</text>
+          <text x="38" y="214">0</text>
+        </g>
+        <g fill="#8A8272" font-size="11" text-anchor="middle">
+          <text x="79.1" y="230">0.10</text>
+          <text x="145.3" y="230">0.20</text>
+          <text x="211.6" y="230">0.30</text>
+          <text x="277.8" y="230">0.40</text>
+          <text x="344.0" y="230">0.50</text>
+          <text x="410.2" y="230">0.60</text>
+          <text x="476.4" y="230">0.70</text>
+          <text x="542.7" y="230">0.80</text>
+          <text x="608.9" y="230">0.90</text>
+        </g>
+        <!-- 选中阈值 -->
+        <line id="thrLine" x1="410.2" y1="16" x2="410.2" y2="210" stroke="#9C3D54" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text id="thrText" x="410.2" y="11" fill="#9C3D54" font-size="11" text-anchor="middle">0.60</text>
+        <!-- Macro-F1 -->
+        <path d="M79.1 166.0 L112.2 160.1 L145.3 157.2 L178.4 150.7 L211.6 144.5 L244.7 134.7 L277.8 122.4 L310.9 113.4 L344.0 108.3 L377.1 104.9 L410.2 97.0 L443.3 100.1 L476.4 104.7 L509.6 110.7 L542.7 116.1 L575.8 120.8 L608.9 124.7"
+              fill="none" stroke="#B23A2E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Precision -->
+        <path d="M79.1 155.1 L112.2 155.1 L145.3 155.6 L178.4 155.1 L211.6 154.6 L244.7 153.8 L277.8 150.4 L310.9 148.0 L344.0 146.8 L377.1 145.3 L410.2 133.5 L443.3 129.0 L476.4 126.3 L509.6 129.4 L542.7 120.1 L575.8 117.2 L608.9 88.8"
+              fill="none" stroke="#2F5D62" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Recall -->
+        <path d="M79.1 18.4 L112.2 18.4 L145.3 25.0 L178.4 30.7 L211.6 37.2 L244.7 50.2 L277.8 59.2 L310.9 75.5 L344.0 95.9 L377.1 120.3 L410.2 130.9 L443.3 156.2 L476.4 171.7 L509.6 183.9 L542.7 194.5 L575.8 201.0 L608.9 205.9"
+              fill="none" stroke="#6F8F6A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="thrDot" cx="410.2" cy="97.0" r="4" fill="#B23A2E" stroke="#FFFDF8" stroke-width="1.5"/>
+      </svg>
+      <div class="tuner">
+        <div class="tuner-row">
+          <label for="thrRange">拖动阈值，看开发集上的取舍</label>
+          <input id="thrRange" type="range" min="0.05" max="0.95" step="0.01" value="0.60">
+          <output id="thrVal" for="thrRange">0.60</output>
+        </div>
+        <div class="tuner-stats">
+          <div class="stat"><span>精确率（判为会爆里有多准）</span><b id="tPrec">0.394</b></div>
+          <div class="stat"><span>召回率（真爆款被抓到多少）</span><b id="tRec">0.408</b></div>
+          <div class="stat"><span>Macro-F1（两类综合）</span><b id="tF1" class="dq">0.583</b></div>
+          <div class="stat"><span>命中 / 开发集正例</span><b id="tTp">97 / 238</b></div>
+        </div>
+        <p class="note" id="tCounts">开发集 857 条：命中 TP 97 · 漏报 FN 141 · 误报 FP 149 · 放行 TN 470。测试集不参与调试，只在 0.60 处考一次。</p>
+      </div>
+      <div class="finding">
+        在开发集上，阈值 <b>0.60</b> 让 Macro-F1 达到最高的 0.583（OOF，857 条）；此时精确率约 0.394、召回约 0.408。
+        阈值调到 0.50 时召回升到 0.588、精确率降到 0.326；调到 0.70 时精确率升到 0.431、召回只剩 0.197。
+        到了锁死测试集，0.60 阈值给出 Macro-F1 0.577、精确率 0.355、召回 0.704——说明阈值在时间后移后会有波动，上线需要按新数据重新校准。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、分组审计：不同体量账号表现有差异</h2>
+    <p class="lead">按测试样本的账号历史中位互动三分位分组，主模型（仅上下文 LR，阈值 0.60）在不同体量账号上的表现差异较大，需要分层使用。</p>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>账号体量分组（历史中位互动）</th><th class="num">样本数</th><th class="num">正例</th>
+            <th class="num">误报率 FPR</th><th class="num">漏报率 FNR</th><th class="num">Macro-F1</th><th>主要问题</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>小号组</b><br><span class="note">692.5 – 1,334.5</span></td>
+            <td class="num">75</td><td class="num">27</td>
+            <td class="num hl">91.7%</td><td class="num">3.7%</td><td class="num">0.344</td>
+            <td>几乎样样都判“会爆”，普通样本大量误报</td>
+          </tr>
+          <tr>
+            <td><b>中号组</b><br><span class="note">1,402.5 – 20,056</span></td>
+            <td class="num">69</td><td class="num">20</td>
+            <td class="num">40.8%</td><td class="num">40.0%</td><td class="num">0.568</td>
+            <td>表现居中</td>
+          </tr>
+          <tr>
+            <td><b>大号组</b><br><span class="note">24,101 – 693,946.5</span></td>
+            <td class="num">70</td><td class="num">7</td>
+            <td class="num">7.9%</td><td class="num hl">100.0%</td><td class="num">0.453</td>
+            <td><b>7 条正例全部漏掉</b>：模型一律不看好大号翻倍</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="finding">
+        原因在特征：模型给“账号历史中位互动”的系数为负（log 后系数约 −1.37），学到的是
+        <b>“历史中位越低，越容易超过 2 倍”</b>。这符合 <code>ratio</code> 的定义，但意味着分数不能跨账号比较——
+        同一分数对小号和大号的含义完全不同。正式的分组审计、边界清单与 ≥20 条误报漏报归因由 #3 郭櫻继续完成，
+        建模侧已提供逐条预测明细 <span class="mono">results/test_predictions.csv</span>。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>四、结论与上线边界</h2>
+    <div class="steps">
+      <div class="step">
+        <h4>能做什么</h4>
+        <p>在同一账号内给候选标题做粗排：按分数取前 10%（22 条）时，命中的正例占 40.9%，约是基准正例率 25.2% 的 1.6 倍；适合运营先看前排、再人工判断。</p>
+      </div>
+      <div class="step">
+        <h4>适用边界</h4>
+        <p>模型是初筛排序工具，不承诺“必爆”；标题文本带来的提升很小（Macro-F1 +0.014、AUC −0.015），核心信号在上下文与三维标签；分数只在同体量账号内可比。</p>
+      </div>
+      <div class="step">
+        <h4>使用时要留意</h4>
+        <p>模型依赖账号历史中位互动：小号组误报率 91.7%，大号组 7 条正例全漏。使用时应按账号体量分层看分数，后续优先做分层校准。</p>
+      </div>
+      <div class="step">
+        <h4>下一步</h4>
+        <p>郭櫻完成 20 条纯人工盲测（先人工、记时）与分组误差审计；把模型脚本与结果 PR 关联 Issue #2；下一轮补采封面、前 3 秒、账号体量与 IP 热度等变量，再验证增量。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <div>复现：<span class="mono">py -3.12 scripts/run_eval.py</span></div>
+      <div>结果文件：<span class="mono">results/*.csv · results/run_meta.json</span> ｜ 说明：<span class="mono">MODEL_CARD.md</span></div>
+    </div>
+  </footer>
+
+</div>
+<script>
+(function(){
+  // 开发集 857 条 OOF 预测（仅上下文 LR）：y=真实标签，s=模型分数
+  var D = {"y":[1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,0,0,1,1,1,0,1,0,1,1,0,0,0,1,0,0,1,1,0,0,0,1,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,0,0,0,1,1,1,1,0,0,0,0,0,1,0,1,0,0,0,0,1,0,0,1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,1,0,0,1,1,0,1,0,0,1,0,0,0,1,1,0,1,0,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,1,1,0,0,1,0,0,1,0,0,0,1,1,0,1,0,1,0,0,1,0,0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,1,0,0,1,1,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,1,0,0,1,0,0,1,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,1,1,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,0,1,0,0,1,1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1,1,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,0,1,0,0,1,0,0,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,1,0,1,0,1,0,0,0,0,0,0,1,1,1,1,0,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,1,0,1,1,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,1,0,1,0,0,1,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,0,0,0,1,0,0,0,0,0,1,0,1,1,1,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0],"s":[0.0544,0.0449,0.1245,0.2144,0.1394,0.701,0.0401,0.4236,0.6001,0.2439,0.3517,0.1467,0.2284,0.2278,0.1771,0.2785,0.2252,0.1717,0.1179,0.2561,0.2066,0.14,0.3067,0.1596,0.3268,0.414,0.1729,0.1695,0.3374,0.2932,0.33,0.3594,0.1459,0.3131,0.342,0.4059,0.2017,0.144,0.4401,0.4059,0.3861,0.4249,0.6163,0.3635,0.2387,0.4572,0.4831,0.4515,0.4532,0.476,0.463,0.4131,0.3015,0.3495,0.479,0.2662,0.4819,0.3173,0.4974,0.4301,0.1708,0.2848,0.3283,0.2769,0.3812,0.3701,0.185,0.1911,0.3341,0.3567,0.3509,0.2919,0.3251,0.3579,0.2402,0.4484,0.6108,0.2606,0.3391,0.3368,0.457,0.1354,0.1329,0.2154,0.2136,0.2926,0.1622,0.6141,0.3151,0.3323,0.7485,0.6084,0.6518,0.384,0.2466,0.6605,0.2447,0.1665,0.4036,0.5388,0.5822,0.5362,0.7268,0.551,0.4377,0.1499,0.4074,0.4153,0.3645,0.4827,0.3847,0.4753,0.5973,0.4789,0.3619,0.4451,0.1166,0.5965,0.4073,0.6191,0.622,0.227,0.3133,0.6056,0.4895,0.5998,0.3951,0.3752,0.6013,0.4669,0.0813,0.4066,0.4975,0.3766,0.2296,0.522,0.6141,0.4276,0.168,0.3476,0.561,0.0967,0.5497,0.6169,0.5582,0.4007,0.4664,0.5236,0.6312,0.4866,0.6698,0.4485,0.3593,0.2141,0.405,0.5135,0.5807,0.3632,0.1908,0.4219,0.3935,0.52,0.5975,0.7486,0.6518,0.4023,0.5734,0.5622,0.5313,0.5637,0.616,0.497,0.633,0.4562,0.7982,0.5043,0.5869,0.6499,0.4728,0.4331,0.803,0.5625,0.6241,0.6598,0.6146,0.4582,0.6126,0.4262,0.3441,0.5931,0.6264,0.751,0.6291,0.4082,0.6442,0.4727,0.5702,0.5935,0.5861,0.4206,0.5565,0.5452,0.8323,0.5263,0.5322,0.6122,0.5842,0.4987,0.7894,0.615,0.4625,0.603,0.5721,0.6452,0.5685,0.6049,0.5565,0.6681,0.6572,0.3857,0.5794,0.5698,0.3927,0.4766,0.6846,0.6263,0.455,0.4769,0.5981,0.4008,0.5717,0.3131,0.5155,0.1573,0.5534,0.4913,0.4089,0.5536,0.2028,0.5319,0.4514,0.5284,0.5865,0.6054,0.547,0.6004,0.3484,0.3379,0.3737,0.6389,0.1868,0.5659,0.5438,0.1161,0.4762,0.2825,0.6535,0.4046,0.5975,0.4944,0.3675,0.3208,0.5683,0.3771,0.529,0.6328,0.6248,0.5853,0.5597,0.5726,0.4372,0.4785,0.464,0.4411,0.4901,0.5227,0.4699,0.7588,0.5842,0.459,0.593,0.6101,0.4406,0.418,0.5167,0.4322,0.5663,0.6214,0.5724,0.6746,0.4765,0.6016,0.5007,0.5592,0.5302,0.3736,0.5725,0.548,0.4004,0.1827,0.3703,0.219,0.6084,0.6082,0.4923,0.4349,0.6128,0.5291,0.5284,0.5864,0.4071,0.3735,0.3299,0.648,0.4975,0.4516,0.3852,0.6406,0.5525,0.6048,0.5288,0.6255,0.6386,0.4845,0.1494,0.5726,0.732,0.0864,0.4745,0.3853,0.5909,0.4487,0.5868,0.4383,0.1253,0.4819,0.5271,0.4872,0.6432,0.6513,0.461,0.5885,0.6105,0.6262,0.5817,0.413,0.4997,0.2422,0.5326,0.4142,0.5095,0.441,0.2983,0.5078,0.3703,0.5318,0.5351,0.6337,0.5102,0.2476,0.582,0.4885,0.2813,0.5382,0.3924,0.627,0.4074,0.7491,0.2477,0.5226,0.6522,0.342,0.6001,0.58,0.3151,0.4932,0.2395,0.6111,0.6711,0.3606,0.4405,0.4675,0.3385,0.4939,0.5255,0.7095,0.4787,0.5055,0.5028,0.6382,0.3316,0.5114,0.3069,0.6194,0.4511,0.3708,0.6533,0.5239,0.1992,0.3906,0.5006,0.3262,0.422,0.4053,0.295,0.2669,0.512,0.6159,0.5407,0.3851,0.4649,0.4025,0.7963,0.4416,0.4958,0.5338,0.6497,0.6237,0.5969,0.326,0.4078,0.5201,0.386,0.4433,0.7293,0.3884,0.7813,0.3942,0.7065,0.5159,0.4194,0.7857,0.2448,0.1569,0.534,0.5279,0.3905,0.6405,0.8441,0.7729,0.6982,0.4722,0.5687,0.559,0.4492,0.2874,0.3705,0.6082,0.3813,0.7541,0.3451,0.4021,0.2423,0.5835,0.319,0.4747,0.5983,0.2903,0.3476,0.2659,0.5112,0.3824,0.6191,0.3783,0.2667,0.3012,0.5403,0.2988,0.3121,0.4794,0.4276,0.3814,0.3285,0.7527,0.6174,0.6155,0.5185,0.5906,0.4868,0.4798,0.2816,0.5723,0.3442,0.3313,0.5075,0.3861,0.674,0.5083,0.5101,0.3987,0.481,0.3311,0.4218,0.4101,0.5365,0.3246,0.6045,0.5817,0.2984,0.2947,0.5896,0.3066,0.6048,0.4401,0.6551,0.3804,0.3978,0.6014,0.5387,0.3938,0.5283,0.4315,0.8468,0.4855,0.3232,0.5165,0.3501,0.6449,0.4091,0.3851,0.5433,0.356,0.6509,0.6161,0.4262,0.4639,0.5346,0.3827,0.3793,0.3287,0.5103,0.5577,0.3492,0.6194,0.3447,0.5501,0.3113,0.3305,0.2869,0.2302,0.3186,0.5982,0.4035,0.5417,0.5657,0.2673,0.5058,0.5831,0.5231,0.7814,0.9256,0.3272,0.3409,0.8318,0.7592,0.9067,0.7992,0.9355,0.893,0.3719,0.5209,0.4331,0.4541,0.5066,0.426,0.9241,0.3275,0.8238,0.5584,0.7945,0.8159,0.7978,0.4012,0.3582,0.3456,0.388,0.5998,0.7417,0.8624,0.5041,0.3535,0.5935,0.3779,0.8839,0.6271,0.4737,0.691,0.906,0.6302,0.3844,0.6962,0.5258,0.4558,0.5723,0.3588,0.3321,0.5401,0.4104,0.7293,0.4922,0.355,0.6401,0.3514,0.6999,0.5081,0.4714,0.7288,0.5392,0.5561,0.7393,0.6674,0.6233,0.6019,0.8266,0.6414,0.7509,0.4656,0.5123,0.8711,0.2749,0.6492,0.3203,0.6869,0.7038,0.5661,0.7464,0.7646,0.6769,0.775,0.5392,0.3125,0.8699,0.7522,0.3382,0.2714,0.6452,0.4118,0.4762,0.8074,0.5443,0.765,0.4714,0.2522,0.8617,0.6897,0.5878,0.331,0.4137,0.8857,0.8034,0.7432,0.6488,0.6702,0.7504,0.7836,0.4986,0.7924,0.7452,0.7153,0.7434,0.4813,0.6025,0.6555,0.6674,0.5249,0.1492,0.521,0.4262,0.4609,0.9159,0.3574,0.6932,0.7718,0.4573,0.3585,0.7696,0.602,0.7214,0.4317,0.6766,0.5027,0.4328,0.5569,0.719,0.2883,0.692,0.8004,0.8311,0.3625,0.4576,0.5848,0.7688,0.7108,0.6058,0.6866,0.3146,0.3717,0.5417,0.6925,0.7023,0.4417,0.4657,0.6873,0.8451,0.5793,0.3635,0.5308,0.5966,0.2536,0.6284,0.2852,0.6956,0.6755,0.7967,0.4995,0.6694,0.1522,0.2774,0.8372,0.6803,0.4674,0.2697,0.6622,0.5981,0.6683,0.4923,0.7122,0.6106,0.7686,0.7809,0.9067,0.4574,0.6502,0.6482,0.3162,0.5401,0.4941,0.8692,0.4273,0.3676,0.3676,0.6525,0.5035,0.6438,0.7818,0.6468,0.5325,0.3233,0.326,0.5296,0.7495,0.5948,0.413,0.7852,0.4359,0.644,0.5166,0.5247,0.3765,0.6119,0.5494,0.5026,0.5287,0.6736,0.8665,0.5892,0.4464,0.7493,0.5529,0.532,0.41,0.7052,0.6003,0.3153,0.3316,0.3847,0.2918,0.7414,0.4032,0.7383,0.2781,0.8578,0.692,0.2373,0.5582,0.2706,0.44,0.4875,0.2074,0.2079,0.4926,0.5245,0.1193,0.4008,0.7579,0.2473,0.854,0.2409,0.1607,0.7908,0.7538,0.7401,0.4543,0.569,0.1439,0.6065,0.6058,0.8041,0.5106,0.0757,0.4831,0.5213,0.6892,0.4301,0.37,0.5023,0.8852,0.8346,0.8183,0.4086,0.8048,0.8626,0.4358,0.792,0.3446,0.7078,0.4361,0.0989,0.1361,0.4086,0.5129,0.3581,0.1819,0.1897,0.5114,0.5254,0.8641,0.6746,0.1281,0.2452,0.9004,0.8858,0.3407,0.2432,0.43,0.4185,0.6961,0.5388,0.5939,0.5541,0.751,0.5314,0.7272,0.5137,0.6845,0.6692,0.5487]};
+  var y = D.y, sc = D.s;
+  var range = document.getElementById('thrRange');
+  var elVal = document.getElementById('thrVal');
+  var elPrec = document.getElementById('tPrec');
+  var elRec = document.getElementById('tRec');
+  var elF1 = document.getElementById('tF1');
+  var elTp = document.getElementById('tTp');
+  var elCounts = document.getElementById('tCounts');
+  var line = document.getElementById('thrLine');
+  var text = document.getElementById('thrText');
+  var dot = document.getElementById('thrDot');
+  var nPos = 0;
+  for (var i = 0; i < y.length; i++) if (y[i] === 1) nPos++;
+  function calc(th) {
+    var tp = 0, fp = 0, fn = 0, tn = 0;
+    for (var i = 0; i < y.length; i++) {
+      var pred = sc[i] >= th ? 1 : 0;
+      if (y[i] === 1) { if (pred) tp++; else fn++; }
+      else { if (pred) fp++; else tn++; }
+    }
+    var prec = tp + fp ? tp / (tp + fp) : 0;
+    var rec = tp + fn ? tp / (tp + fn) : 0;
+    var f1p = prec + rec ? 2 * prec * rec / (prec + rec) : 0;
+    var f1n = (2 * tn + fp + fn) ? 2 * tn / (2 * tn + fp + fn) : 0;
+    return {tp: tp, fp: fp, fn: fn, tn: tn, prec: prec, rec: rec,
+            macro: (f1p + f1n) / 2};
+  }
+  function fix3(v) { return v.toFixed(3); }
+  function render() {
+    var th = Math.round(parseFloat(range.value) * 100) / 100;
+    var m = calc(th);
+    elVal.textContent = th.toFixed(2);
+    elPrec.textContent = fix3(m.prec);
+    elRec.textContent = fix3(m.rec);
+    elF1.textContent = fix3(m.macro);
+    elTp.textContent = m.tp + ' / ' + nPos;
+    elCounts.textContent = '开发集 857 条：命中 TP ' + m.tp + ' · 漏报 FN ' + m.fn +
+      ' · 误报 FP ' + m.fp + ' · 放行 TN ' + m.tn +
+      '。测试集不参与调试，只在 0.60 处考一次。';
+    var x = 46 + (th - 0.05) / (0.95 - 0.05) * 596;
+    var yy = 16 + (1 - m.macro) * 194;
+    line.setAttribute('x1', x); line.setAttribute('x2', x);
+    text.setAttribute('x', x); text.textContent = th.toFixed(2);
+    dot.setAttribute('cx', x); dot.setAttribute('cy', yy);
+  }
+  range.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-29 23:16:24",
+  "data_file": "data/clean/analysis_table.csv",
+  "n_rows": 1071,
+  "n_accounts": 14,
+  "positive_rate": 0.2726423902894491,
+  "annotation_source": "annotation/标注表_{袁玉明,郭櫻,刘晓燕}.csv（三份人工复核终表，按 sample_id 并入）",
+  "tag_distributions": {
+    "tag_track": {
+      "影视解说": 463,
+      "情感治愈": 311,
+      "其他": 130,
+      "影视混剪": 116,
+      "搞笑段子": 37,
+      "知识科普": 9,
+      "生活vlog": 5
+    },
+    "tag_audience": {
+      "影迷剧粉": 456,
+      "泛大众": 416,
+      "年轻女性": 174,
+      "学生": 14,
+      "职场人": 8,
+      "宝妈": 2,
+      "其他": 1
+    },
+    "tag_emotion": {
+      "无明显钩子": 268,
+      "共鸣": 258,
+      "好奇": 207,
+      "悬念": 125,
+      "治愈": 92,
+      "爽感": 65,
+      "怀旧": 55,
+      "愤怒": 1
+    }
+  },
+  "split": {
+    "method": "按 pubdate 升序排序，最后 20% 为锁定测试集（不参与调参）",
+    "n_dev": 857,
+    "n_test": 214,
+    "dev_time_range": [
+      1686547390,
+      1793351677
+    ],
+    "test_time_range": [
+      1793353169,
+      1797855843
+    ],
+    "dev_positives": 238,
+    "test_positives": 54,
+    "test_accounts": 12
+  },
+  "cv": {
+    "method": "开发集内 5 折 StratifiedGroupKFold（按 account_hash 分组，shuffle，seed=42）"
+  },
+  "models": {
+    "context": "逻辑回归 / 梯度提升树；X = title_len, pub_hour, log1p(duration_sec), log1p(acct_hist_median_eng), category, tag_track, tag_audience, tag_emotion",
+    "full": "逻辑回归 / 梯度提升树；上下文特征 + 标题字符 1-3 gram TF-IDF（LR 直接用稀疏 TF-IDF；HGB 先做 40 维 TruncatedSVD）"
+  },
+  "threshold": {
+    "grid": [
+      0.05,
+      0.95,
+      0.01
+    ],
+    "rule": "开发集 OOF 预测上 Macro-F1 最高者；并列取更接近 0.5 且精确率高者",
+    "chosen": {
+      "仅上下文 / 逻辑回归（LR）": 0.6,
+      "仅上下文 / 梯度提升树（HGB）": 0.45,
+      "上下文+标题文本 / 逻辑回归（LR）": 0.54,
+      "上下文+标题文本 / 梯度提升树（HGB）": 0.33
+    }
+  },
+  "env": {
+    "python": "3.12.10",
+    "sklearn": "1.10.0",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  }
+}
