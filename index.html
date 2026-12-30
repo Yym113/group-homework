@@ -3,188 +3,520 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>B站短视频标题爆款预测 · 作品集</title>
+<title>这条 B站标题，发布前能不能爆？ · 第八组（剪报手记版）</title>
 <style>
   :root{
-    --paper:#E8ECE9; --card:#FBFDFC; --ink:#262522; --ink-soft:#535650;
-    --muted:#7E847E; --line:#C9D7D1; --zhusha:#B23A2E; --dianqing:#2F5D62;
-    --zhuqing:#6F8F6A; --xiangse:#C99A2E; --yuebai:#DCE9E4; --ouhe:#EBDDE0;
+    --paper:#F4EFE3;
+    --paper-2:#EBE4D3;
+    --sheet:#FCFAF3;
+    --ink:#25231F;
+    --ink-2:#4E4940;
+    --muted:#8A8274;
+    --line:#D6CDB8;
+    --red:#C8443C;
+    --red-soft:rgba(200,68,60,.09);
+    --marker:rgba(240,206,84,.55);
+    --note:#FFF3B0;
+    --blue:#3E6A8E;
+    --green:#3D6B54;
+    --tape:rgba(206,196,172,.62);
+    --hand:"KaiTi","STKaiti","楷体","Kaiti SC",cursive;
+    --body:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    --serif:Georgia,"Songti SC","STSong","SimSun",serif;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; color:var(--ink);
-    background:linear-gradient(150deg,var(--yuebai) 0%,#E3EAE5 52%,var(--ouhe) 100%);
-    background-attachment:fixed;
-    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
-    line-height:1.75; font-size:14.5px;
+    margin:0; color:var(--ink); background-color:var(--paper);
+    font-family:var(--body); font-size:15px; line-height:1.9;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    background-image:
+      linear-gradient(90deg, transparent 0, transparent 77px, rgba(200,68,60,.18) 77px, rgba(200,68,60,.18) 78px, transparent 78px),
+      repeating-linear-gradient(0deg, transparent, transparent 33px, rgba(120,105,80,.075) 33px, rgba(120,105,80,.075) 34px);
   }
-  .wrap{max-width:1040px; margin:0 auto; padding:40px 24px 60px}
-  .hero{position:relative; padding:6px 0 26px; border-bottom:1px solid var(--line)}
-  .seal{
-    position:absolute; right:2px; top:2px; width:60px; height:60px;
-    border:2px solid var(--zhusha); color:var(--zhusha); border-radius:4px;
-    display:flex; align-items:center; justify-content:center;
-    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
-    font-size:16px; font-weight:700; letter-spacing:2px; line-height:1.15;
-    text-align:center; background:rgba(178,58,46,.04);
+  a{color:inherit}
+  .wrap{max-width:1020px; margin:0 auto; padding:0 40px 0 112px; position:relative}
+
+  /* 装订孔 */
+  .holes{position:fixed; left:calc(50% - 510px + 34px); top:0; bottom:0; width:12px; z-index:2; pointer-events:none}
+  .holes i{position:absolute; left:0; width:12px; height:12px; border-radius:50%; background:var(--paper-2); box-shadow:inset 1px 1px 3px rgba(0,0,0,.2)}
+  .holes i:nth-child(1){top:120px}.holes i:nth-child(2){top:420px}.holes i:nth-child(3){top:760px}
+  .holes i:nth-child(4){top:1120px}.holes i:nth-child(5){top:1560px}.holes i:nth-child(6){top:2040px}
+
+  .hand{font-family:var(--hand)}
+  .red{color:var(--red)}
+  .marker{background:linear-gradient(180deg,transparent 45%,var(--marker) 45%,var(--marker) 92%,transparent 92%); padding:0 3px}
+
+  /* ============ 头部 ============ */
+  .hero{padding:54px 0 46px; border-bottom:2px solid var(--ink); position:relative}
+  .stamp{
+    position:absolute; right:6px; top:44px; width:104px; height:104px;
+    border:2.5px solid var(--red); border-radius:50%; color:var(--red);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:var(--hand); font-size:15px; line-height:1.35; font-weight:700;
+    transform:rotate(-13deg); opacity:.72; letter-spacing:.05em;
   }
-  .eyebrow{margin:0 0 10px; color:var(--zhusha); font-weight:600; font-size:12.5px; letter-spacing:.12em}
+  .stamp::after{content:""; position:absolute; inset:4px; border:1px solid var(--red); border-radius:50%; opacity:.55}
+  .kicker{
+    font-family:var(--hand); font-size:16px; color:var(--red);
+    transform:rotate(-1.2deg); display:inline-block; margin:0 0 20px;
+  }
+  .kicker::before{content:"✎ "; font-size:19px}
   h1{
-    margin:0 0 12px; font-family:"Noto Serif SC","Songti SC","SimSun",serif;
-    font-size:33px; line-height:1.35; font-weight:700; max-width:760px;
+    font-family:var(--hand); font-weight:400;
+    margin:0 0 22px; font-size:clamp(40px,5.6vw,72px); line-height:1.26; letter-spacing:.01em;
   }
-  .lead{margin:0; color:var(--ink-soft); max-width:760px; font-size:15px}
-  .tagrow{margin-top:18px; display:flex; flex-wrap:wrap; gap:8px}
-  .tag{
-    border:1px solid var(--line); background:var(--card); color:var(--dianqing);
-    padding:4px 11px; border-radius:999px; font-size:12px;
+  .circled{position:relative; display:inline-block; white-space:nowrap; color:var(--red)}
+  .circled::after{
+    content:""; position:absolute; left:-8px; right:-12px; top:8%; bottom:0;
+    border:2.5px solid var(--red); border-radius:50%;
+    transform:rotate(-2.5deg); opacity:.8; pointer-events:none;
   }
-  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:28px 0}
-  .stat{
-    background:var(--card); border:1px solid var(--line); border-radius:8px;
-    padding:18px 16px; text-align:center;
+  .lead{
+    margin:0 0 30px; max-width:600px; color:var(--ink-2);
+    font-size:15.5px; line-height:2.05;
   }
-  .stat b{
-    display:block; font-family:"Noto Serif SC","Songti SC",serif;
-    font-size:27px; color:var(--zhusha); line-height:1.2;
+  .scribble{
+    font-family:var(--hand); font-size:16px; color:var(--red);
+    transform:rotate(-1deg); display:inline-block; margin:0 0 26px;
   }
-  .stat span{font-size:12px; color:var(--muted)}
+  .cta{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    padding:12px 22px; font-size:14px; font-family:var(--hand);
+    background:var(--sheet); color:var(--ink);
+    border:1.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink);
+    transition:all .18s ease;
+  }
+  .btn:hover{transform:translate(1px,1px); box-shadow:2px 2px 0 var(--ink)}
+  .btn-red{background:var(--red); color:#FFF6EC; border-color:var(--red); box-shadow:3px 3px 0 #8E2E29; transform:rotate(-1deg)}
+  .btn-red:hover{box-shadow:2px 2px 0 #8E2E29}
+
+  /* 便利贴数据块 */
+  .sticky{
+    position:absolute; right:2px; top:196px; width:224px; padding:22px 20px 18px;
+    background:var(--note); box-shadow:2px 5px 12px rgba(90,76,50,.22);
+    transform:rotate(2.6deg); font-family:var(--hand); z-index:3;
+  }
+  .sticky::before{
+    content:""; position:absolute; left:50%; top:-11px; width:74px; height:22px;
+    margin-left:-37px; background:var(--tape); transform:rotate(-3deg);
+  }
+  .sticky .lab{font-size:14px; color:#7A6B33; margin-bottom:2px}
+  .sticky .num{font-family:var(--serif); font-size:54px; line-height:1; color:var(--ink); display:block}
+  .sticky .sub{font-size:13px; color:#6B5C2A; line-height:1.6; margin-top:4px}
+  .sticky hr{border:none; border-top:1px dashed #C9B86E; margin:12px 0 8px}
+  .sticky .verdict{font-size:16px; color:var(--red); font-weight:700; line-height:1.55}
+
+  .hero-tags{
+    display:flex; flex-wrap:wrap; gap:9px; margin-top:44px;
+  }
+  .hero-tags span{
+    font-family:var(--hand); font-size:13.5px; color:var(--ink-2);
+    border:1px solid var(--line); padding:3px 12px; background:var(--sheet);
+    transform:rotate(-.6deg);
+  }
+  .hero-tags span:nth-child(even){transform:rotate(.8deg)}
+
+  /* ============ 目录 ============ */
+  .toc{
+    margin:34px 0 0; padding:16px 20px; border:1.5px dashed var(--line);
+    font-family:var(--hand); font-size:15px; color:var(--ink-2);
+    transform:rotate(-.3deg); background:rgba(252,250,243,.5);
+  }
+  .toc b{color:var(--red); margin-right:14px; font-weight:400}
+  .toc a{text-decoration:none; margin-right:20px; white-space:nowrap; border-bottom:1px solid transparent}
+  .toc a:hover{color:var(--red); border-color:var(--red)}
+
+  /* ============ 章节 ============ */
+  .sec{padding:74px 0 0}
+  .sec-head{display:flex; align-items:flex-start; gap:20px; margin-bottom:8px}
+  .sec-no{
+    font-family:var(--hand); font-size:42px; line-height:1; color:var(--red);
+    border:2px solid var(--red); border-radius:50%; width:62px; height:62px; flex:0 0 62px;
+    display:flex; align-items:center; justify-content:center; transform:rotate(-8deg);
+    opacity:.85;
+  }
   h2{
-    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
-    font-size:20px; margin:34px 0 14px; padding-left:11px;
-    border-left:3px solid var(--zhuqing); font-weight:700;
+    font-family:var(--hand); font-weight:400; margin:4px 0 0;
+    font-size:34px; line-height:1.35;
   }
-  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .sec-desc{margin:6px 0 26px 82px; color:var(--muted); font-size:14px; font-family:var(--hand)}
+  .sec-body{margin-left:82px}
+
+  /* 剪报卡片 */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:24px}
   .card{
-    display:block; text-decoration:none; color:inherit;
-    background:var(--card); border:1px solid var(--line); border-radius:8px;
-    padding:20px 18px; transition:transform .15s, border-color .15s, box-shadow .15s;
+    display:block; text-decoration:none; background:var(--sheet);
+    padding:26px 24px 22px; border:1px solid var(--line);
+    box-shadow:3px 4px 10px rgba(92,78,52,.13);
+    position:relative; transition:transform .2s ease, box-shadow .2s ease;
   }
-  .card:hover{
-    transform:translateY(-2px); border-color:var(--zhuqing);
-    box-shadow:0 6px 18px rgba(47,93,98,.09);
+  .card:nth-child(1){transform:rotate(-1.1deg)}
+  .card:nth-child(2){transform:rotate(.7deg)}
+  .card:nth-child(3){transform:rotate(-.5deg)}
+  .card::before{
+    content:""; position:absolute; top:-10px; left:38%; width:62px; height:21px;
+    background:var(--tape); transform:rotate(-4deg);
   }
-  .card .k{color:var(--zhusha); font-size:12px; font-weight:600; letter-spacing:.08em}
-  .card h3{
-    margin:8px 0 8px; font-family:"Noto Serif SC","Songti SC",serif;
-    font-size:17px; color:var(--dianqing);
+  .card:hover{transform:rotate(0deg) translateY(-3px); box-shadow:5px 8px 16px rgba(92,78,52,.2)}
+  .card .k{font-family:var(--hand); font-size:14px; color:var(--red)}
+  .card h3{margin:14px 0 10px; font-size:20px; font-weight:400; font-family:var(--hand); line-height:1.45}
+  .card p{margin:0 0 18px; color:var(--ink-2); font-size:13px; line-height:1.85}
+  .card .arrow{font-family:var(--hand); font-size:14px; color:var(--blue); border-bottom:1px solid var(--blue)}
+
+  /* 手写表格 / 条形 */
+  .ladder{
+    background:var(--sheet); border:1px solid var(--line);
+    box-shadow:3px 4px 10px rgba(92,78,52,.12); padding:16px 26px 10px;
+    transform:rotate(-.35deg);
   }
-  .card p{margin:0; color:var(--ink-soft); font-size:13px}
-  .card .arrow{display:inline-block; margin-top:12px; color:var(--zhuqing); font-size:12.5px; font-weight:600}
-  .panel{
-    background:var(--card); border:1px solid var(--line); border-radius:8px;
-    padding:20px 22px;
+  .row{padding:18px 0; border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:none}
+  .row-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px}
+  .row-name{font-size:14px; color:var(--ink)}
+  .row-name .tag{
+    font-family:var(--hand); font-size:12px; color:var(--red);
+    border:1px solid var(--red); padding:0 6px; margin-left:9px; transform:rotate(-3deg);
   }
-  .panel ul{margin:0; padding-left:20px}
-  .panel li{margin:8px 0; color:var(--ink-soft)}
-  .panel li b{color:var(--ink)}
-  .note{
-    margin-top:14px; padding:12px 15px; border-left:3px solid var(--xiangse);
-    background:rgba(201,154,46,.07); border-radius:0 6px 6px 0;
-    color:var(--ink-soft); font-size:13px;
+  .row-val{font-family:var(--serif); font-size:27px; line-height:1; color:var(--muted)}
+  .row.main .row-val{color:var(--red)}
+  .row .track{
+    height:13px; background:var(--paper-2); margin:11px 0 6px;
+    border-radius:7px; overflow:hidden; border:1px solid var(--line);
   }
-  .team{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
-  .member{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px}
-  .member b{font-family:"Noto Serif SC","Songti SC",serif; font-size:15px; color:var(--dianqing)}
-  .member .role{font-size:12px; color:var(--zhusha); margin:3px 0 7px}
-  .member p{margin:0; font-size:12.5px; color:var(--ink-soft)}
+  .row .fill{height:100%; background:#A9A08C; border-radius:7px 4px 6px 7px}
+  .row.main .fill{background:var(--red); border-radius:6px 7px 5px 8px}
+  .row.text .fill{background:var(--blue)}
+  .row.text .row-val{color:var(--blue)}
+  .row-sub{font-family:var(--hand); font-size:13px; color:var(--muted)}
+
+  .marg{
+    margin:26px 0 0; padding:16px 22px; border-left:4px solid var(--red);
+    background:var(--red-soft); font-family:var(--hand); font-size:15.5px;
+    color:var(--ink-2); line-height:1.9; transform:rotate(-.3deg);
+  }
+  .marg b{color:var(--red)}
+
+  /* 双栏 */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:24px}
+  .box{
+    padding:26px 26px 22px; background:var(--sheet);
+    border:1px solid var(--line); box-shadow:3px 4px 10px rgba(92,78,52,.12);
+    position:relative;
+  }
+  .box:nth-child(1){transform:rotate(-.7deg)}
+  .box:nth-child(2){transform:rotate(.6deg)}
+  .box h3{margin:0 0 16px; font-size:19px; font-weight:400; font-family:var(--hand)}
+  .box h3::before{content:"✳ "; color:var(--red)}
+  .box ul{margin:0; padding:0 0 0 20px}
+  .box li{margin:9px 0; color:var(--ink-2); font-size:13px; line-height:1.9}
+  .box li b{color:var(--ink); font-weight:700}
+  .box li b.hot{color:var(--red); font-family:var(--serif); font-size:15px}
+  .flags{display:flex; flex-wrap:wrap; gap:7px; margin-top:18px}
+  .flag{
+    font-family:var(--hand); font-size:13px; color:var(--red);
+    border:1.5px solid var(--red); padding:2px 10px; transform:rotate(-1.5deg);
+  }
+  .flag:nth-child(even){transform:rotate(1.2deg)}
+
+  /* 口径清单 */
+  .defs{
+    background:var(--sheet); border:1px solid var(--line);
+    box-shadow:3px 4px 10px rgba(92,78,52,.1); padding:8px 26px;
+    transform:rotate(.25deg);
+  }
+  .defs div{
+    display:grid; grid-template-columns:160px 1fr; gap:22px;
+    padding:17px 0; border-bottom:1px dashed var(--line);
+  }
+  .defs div:last-child{border-bottom:none}
+  .defs dt{font-family:var(--hand); font-size:16px; color:var(--red)}
+  .defs dd{margin:0; color:var(--ink-2); font-size:13px; line-height:1.9}
+  .defs dd b{color:var(--ink); font-weight:700}
+
+  /* 团队 */
+  .team{display:grid; grid-template-columns:repeat(3,1fr); gap:24px}
+  .member{
+    padding:24px 24px 20px; background:var(--sheet);
+    border:1px solid var(--line); box-shadow:3px 4px 10px rgba(92,78,52,.13);
+    position:relative;
+  }
+  .member:nth-child(1){transform:rotate(-1deg)}
+  .member:nth-child(2){transform:rotate(.6deg)}
+  .member:nth-child(3){transform:rotate(-.4deg)}
+  .member::before{
+    content:""; position:absolute; right:-6px; top:-9px; width:48px; height:19px;
+    background:var(--tape); transform:rotate(11deg);
+  }
+  .member .no{font-family:var(--hand); font-size:13px; color:var(--muted)}
+  .member b{display:block; font-family:var(--hand); font-size:27px; font-weight:400; margin:9px 0 2px}
+  .member .role{font-family:var(--hand); font-size:14px; color:var(--red); margin-bottom:12px}
+  .member p{margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.85}
+
+  /* 结论 */
+  .verdict{
+    margin:74px 0 0; padding:40px 44px 36px;
+    border:2.5px solid var(--ink); background:var(--sheet);
+    box-shadow:6px 7px 0 rgba(37,35,31,.9);
+    transform:rotate(-.4deg); position:relative;
+  }
+  .verdict .k{font-family:var(--hand); font-size:15px; color:var(--red)}
+  .verdict h3{
+    margin:12px 0 14px; font-family:var(--hand); font-weight:400;
+    font-size:42px; letter-spacing:.02em;
+  }
+  .verdict h3 span{background:linear-gradient(180deg,transparent 50%,var(--marker) 50%,var(--marker) 94%,transparent 94%)}
+  .verdict p{margin:0; max-width:640px; color:var(--ink-2); font-size:14px; line-height:1.95}
+  .verdict .pen{
+    position:absolute; right:34px; bottom:22px; font-family:var(--hand);
+    font-size:16px; color:var(--red); transform:rotate(-6deg);
+  }
+
+  /* 复现 */
+  .repro{border-top:2px solid var(--ink); padding-top:24px}
+  .repro p{margin:0 0 13px; color:var(--ink-2); font-size:13px; line-height:1.95}
+  a.inline{color:var(--red); text-decoration:underline; text-underline-offset:3px}
+  code{
+    font-family:var(--serif); font-size:12.5px; background:var(--paper-2);
+    border:1px solid var(--line); padding:2px 7px; color:var(--ink);
+  }
+
   footer{
-    margin-top:42px; padding-top:18px; border-top:1px solid var(--line);
-    color:var(--muted); font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    margin-top:70px; padding:24px 0 60px; border-top:1px dashed var(--line);
+    color:var(--muted); font-size:12px; font-family:var(--hand);
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
   }
-  a.inline{color:var(--dianqing); text-decoration:underline; text-underline-offset:3px}
-  @media(max-width:760px){
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .cards,.team{grid-template-columns:1fr}
-    h1{font-size:26px}
+
+  @media(max-width:900px){
+    .wrap{padding:0 22px}
+    .holes{display:none}
+    .stamp{display:none}
+    .sticky{position:static; transform:rotate(1.5deg); margin:26px 0 8px; width:100%; max-width:260px}
+    .hero{padding-top:36px}
+    .sec-desc,.sec-body{margin-left:0}
+    .cards,.split,.team{grid-template-columns:1fr}
+    .defs div{grid-template-columns:1fr; gap:4px}
+    .verdict{padding:30px 26px; box-shadow:4px 5px 0 rgba(37,35,31,.9)}
+    .verdict h3{font-size:31px}
   }
 </style>
 </head>
 <body>
+
+<div class="holes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
 <div class="wrap">
 
-  <header class="hero">
-    <div class="seal">选题<br>初筛</div>
-    <p class="eyebrow">大数据与人工智能 · 分类器建模与严谨评测</p>
-    <h1>这条 B站标题，发布前能不能爆？</h1>
-    <p class="lead">面向新媒体运营岗的发布前初筛分类器：只用发布那一刻拿得到的信息，判断一条标题的表现能否高于该账号自身常态。零目标泄漏、可复现、附完整审计与人工盲测。</p>
-    <div class="tagrow">
-      <span class="tag">二分类 · 相对打标</span>
-      <span class="tag">零目标泄漏</span>
-      <span class="tag">三档阶梯对照</span>
-      <span class="tag">分组公平性审计</span>
-      <span class="tag">20 条人工盲测</span>
+<header class="hero">
+  <div class="stamp">内部<br>试用<br>勿外传</div>
+  <p class="kicker">第八组的工作笔记 · 12 月</p>
+  <h1>发布之前，<br>这条标题<span class="circled">能爆吗？</span></h1>
+  <p class="lead">我们做了一件挺实在的事：在标题发出去之前，只用那一刻拿得到的信息，判断它在这账号自己历史上算不算"要爆"。没偷看播放量，也没拿发布后的数据回头作弊。做完发现——能用，但远没到能撒手让机器拍板。</p>
+  <p class="scribble">↳ 下面是怎么做的、以及哪里不靠谱，都照实写。</p>
+  <div class="cta">
+    <a class="btn btn-red" href="https://yym113.github.io/group-homework/results/demo_estimator.html">先自己试一下 →</a>
+    <a class="btn" href="https://yym113.github.io/group-homework/results/%E8%AF%84%E6%B5%8B%E4%B8%8E%E5%AE%A1%E8%AE%A1%E6%8A%A5%E5%91%8A_%E9%83%AD%E6%AB%BB.pdf">翻评测与审计报告</a>
+  </div>
+
+  <aside class="sticky">
+    <div class="lab">手头有多少数据</div>
+    <span class="num">1071</span>
+    <div class="sub">条脱敏稿件 · 14 个公开账号<br>三人分头人工复核</div>
+    <hr>
+    <div class="verdict">结论：<br>仅限小范围试用</div>
+  </aside>
+
+  <div class="hero-tags">
+    <span>相对打标</span><span>零目标泄漏</span><span>三档对照</span>
+    <span>分组审计</span><span>20 条盲测</span><span>过程全留痕</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <b>翻到：</b>
+  <a href="#explore">① 试一下</a>
+  <a href="#results">② 到底准不准</a>
+  <a href="#boundaries">③ 不好听的也照说</a>
+  <a href="#method">④ 怎么算的</a>
+  <a href="#team">⑤ 谁干了啥</a>
+  <a href="#reproduce">⑥ 想复现</a>
+</nav>
+
+<section class="sec" id="explore">
+  <div class="sec-head">
+    <div class="sec-no">①</div>
+    <h2>先自己试着玩一下</h2>
+  </div>
+  <p class="sec-desc">从随手试算到翻证据，按你想看多深点进去。</p>
+  <div class="sec-body">
+    <div class="cards">
+      <a class="card" href="https://yym113.github.io/group-homework/results/demo_estimator.html">
+        <div class="k">01 / 试算</div>
+        <h3>发布前初筛演示</h3>
+        <p>填标题、账号历史、分区、时段和三维标签，当场给个初筛分数和复核提示。不联网、不上传。</p>
+        <span class="arrow">打开演示 →</span>
+      </a>
+      <a class="card" href="https://yym113.github.io/group-homework/results/eval_brief.html">
+        <div class="k">02 / 评测</div>
+        <h3>三档对照与阈值</h3>
+        <p>最笨基线、只给上下文、上下文加标题文本，混淆矩阵和各项指标都在，阈值能拖着看。</p>
+        <span class="arrow">看评测简报 →</span>
+      </a>
+      <a class="card" href="https://yym113.github.io/group-homework/results/%E8%AF%84%E6%B5%8B%E4%B8%8E%E5%AE%A1%E8%AE%A1%E6%8A%A5%E5%91%8A_%E9%83%AD%E6%AB%BB.pdf">
+        <div class="k">03 / 报告</div>
+        <h3>评测与审计报告</h3>
+        <p>分组误差、85 条误报漏报逐条归因、20 条盲测原始凭证和边界清单，都钉在后面。</p>
+        <span class="arrow">读 PDF →</span>
+      </a>
     </div>
-  </header>
-
-  <section class="stats">
-    <div class="stat"><b>1071</b><span>条脱敏有效样本</span></div>
-    <div class="stat"><b>14</b><span>个公开账号</span></div>
-    <div class="stat"><b>27.3%</b><span>相对打标正例率</span></div>
-    <div class="stat"><b>214</b><span>条锁死陌生测试集</span></div>
-  </section>
-
-  <h2>试一试 · 交互入口</h2>
-  <div class="cards">
-    <a class="card" href="results/demo_estimator.html">
-      <div class="k">01 / 在线试算</div>
-      <h3>发布前初筛演示</h3>
-      <p>输入标题、账号历史、分区、时段与三维标签，本机实时给出初筛分数与复核提示，不联网、不上传数据。</p>
-      <span class="arrow">打开演示页 →</span>
-    </a>
-    <a class="card" href="results/eval_brief.html">
-      <div class="k">02 / 评测简报</div>
-      <h3>三档对照与阈值试算</h3>
-      <p>最笨基线 / 仅上下文 / 上下文+标题文本，混淆矩阵、P/R/Macro-F1/AUC 齐全，可拖动阈值实时重算。</p>
-      <span class="arrow">查看评测简报 →</span>
-    </a>
-    <a class="card" href="results/评测与审计报告_郭櫻.pdf">
-      <div class="k">03 / 完整报告</div>
-      <h3>评测与审计报告</h3>
-      <p>分组误差审计、85 条误报漏报逐条归因、20 条纯人工 vs 模型辅助盲测与边界清单。</p>
-      <span class="arrow">阅读 PDF 报告 →</span>
-    </a>
   </div>
+</section>
 
-  <h2>方法与口径</h2>
-  <div class="panel">
-    <ul>
-      <li><b>分析单元</b>：1 条 B站公开短视频稿件（1 行 = 1 个标题）。</li>
-      <li><b>输入 X（发布前可得）</b>：标题、三维标签（内容赛道 / 目标受众 / 情绪钩子）、时段、时长、分区，以及账号此前历史中位数；播放、点赞、评论等发布后结果绝不入模。</li>
-      <li><b>相对打标 y</b>：ratio = 发布后互动 ÷ 账号此前最近 20 条互动中位数，≥ 2.0 判爆；剔除发布不满 7 天的新内容。</li>
-      <li><b>严谨评测</b>：按发布时间切分，末 20% 锁死为陌生测试集；标准化与向量化只在训练折拟合；阈值仅在开发集上选，不碰测试集调参。</li>
-    </ul>
-    <div class="note">主模型仅使用发布前上下文与三维标签（仅上下文逻辑回归，阈值 0.60）。加入标题文本后 Macro-F1 仅 +0.014、AUC −0.015，增益很小，故不作为主模型。分数只用于同账号内初筛排序，不构成因果结论，也不跨账号比较。</div>
+<section class="sec" id="results">
+  <div class="sec-head">
+    <div class="sec-no">②</div>
+    <h2>三档比下来，差在哪</h2>
   </div>
-
-  <h2>诚实的结论与边界</h2>
-  <div class="panel">
-    <ul>
-      <li><b>弱信号模型</b>：AUC 约 0.66–0.675，略优于随机，适合初筛排序而非自动决策。</li>
-      <li><b>账号体量偏差</b>：大号组 7 条正例全部漏报，小号组误报率 91.7%——分数不可跨账号比爆款潜力。</li>
-      <li><b>人工盲测</b>：20 条匿名样本，纯人工 40.0%（8/20）、模型辅助 55.0%（11/20）、直接采纳模型 80.0%（16/20）；样本很小，置信区间宽，主结论仍以 214 条测试集为准。</li>
-      <li><b>未观测变量</b>：封面视觉、投流、热点、创意与 IP 热度等发布前不可得或未采集，模型天然解释力有限；是否发布由编辑人工把关。</li>
-    </ul>
+  <p class="sec-desc">测试集 214 条（正例 54 / 负例 160），主模型是逻辑回归。</p>
+  <div class="sec-body">
+    <div class="ladder">
+      <div class="row">
+        <div class="row-head"><span class="row-name">最笨基线（全判不爆）</span><span class="row-val">0.428</span></div>
+        <div class="track"><div class="fill" style="width:42.8%"></div></div>
+        <div class="row-sub">Macro-F1 · 命中 0 / 54</div>
+      </div>
+      <div class="row main">
+        <div class="row-head"><span class="row-name">只给上下文<span class="tag">我们用的</span></span><span class="row-val">0.577</span></div>
+        <div class="track"><div class="fill" style="width:57.7%"></div></div>
+        <div class="row-sub">Macro-F1 · 命中 38 / 54</div>
+      </div>
+      <div class="row text">
+        <div class="row-head"><span class="row-name">上下文 + 标题文本</span><span class="row-val">0.591</span></div>
+        <div class="track"><div class="fill" style="width:59.1%"></div></div>
+        <div class="row-sub">Macro-F1 · 命中 41 / 54</div>
+      </div>
+    </div>
+    <div class="marg">
+      <b>旁注：</b>真正扛事的是账号上下文那部分，一下把 Macro-F1 从 0.428 拉到 0.577。再加上标题文本，只多 0.014，AUC 反而往下掉 0.015——所以没用它当主模型。说白了这是个<b>弱信号</b>，拿来排排序还行，别指望它替人拍板。
+    </div>
   </div>
+</section>
 
-  <h2>团队与分工</h2>
-  <div class="team">
-    <div class="member"><b>袁玉明</b><div class="role">数据采集与口径统筹</div><p>相对打标口径、1071 条统一脱敏总表、零泄漏核验、岗位调研、DATA_CARD、本人标注。</p></div>
-    <div class="member"><b>刘晓燕</b><div class="role">建模与评测</div><p>三档阶梯对照、指标与阈值、MODEL_CARD、评测脚本、评测简报与离线演示页。</p></div>
-    <div class="member"><b>郭櫻</b><div class="role">审计与盲测</div><p>分组误差审计、85 条错例归因、20 条人工盲测凭证、边界清单与评测审计报告。</p></div>
+<section class="sec" id="boundaries">
+  <div class="sec-head">
+    <div class="sec-no">③</div>
+    <h2>不好听的也照说</h2>
   </div>
-
-  <h2>数据与复现</h2>
-  <div class="panel">
-    <p style="margin:0 0 10px;color:var(--ink-soft)">完整口径见 <a class="inline" href="DATA_CARD.md">DATA_CARD.md</a> 与 <a class="inline" href="MODEL_CARD.md">MODEL_CARD.md</a>，岗位依据见 <a class="inline" href="岗位调研.md">岗位调研.md</a>。仓库根目录执行 <code>py -3.12 scripts/run_eval.py</code>（依赖 pandas / numpy / scikit-learn，随机种子 42）即可复现全部评测结果。</p>
-    <p style="margin:0;color:var(--ink-soft)">公开仓库仅含脱敏数据，不含 bvid、昵称、UID、Cookie 或账号密码；模型输出仅为历史相似传播信号，不替代编辑人工把关。</p>
+  <p class="sec-desc">分数不高不丢人，藏着问题才要命。</p>
+  <div class="sec-body">
+    <div class="split">
+      <div class="box">
+        <h3>大号小号，判得不公平</h3>
+        <ul>
+          <li><b>小号组</b>误报率 <b class="hot">91.7%</b>，几乎啥都判成要爆。</li>
+          <li><b>大号组</b>7 条真爆的全漏了，漏报率 <b class="hot">100%</b>。</li>
+          <li>根子在账号历史中位数：它既是合法输入，又是"倍数"的分母，模型学到的其实是"历史越低越容易翻倍"。</li>
+        </ul>
+        <div class="flags"><span class="flag">只在同一账号内可比</span><span class="flag">别拿分数跨号比爆款潜力</span></div>
+      </div>
+      <div class="box">
+        <h3>20 条盲测：人机都没到能放手</h3>
+        <ul>
+          <li>纯人工 <b>40%</b>（8/20） · 模型辅助 <b>55%</b>（11/20） · 直接采纳模型 <b>80%</b>（16/20）。</li>
+          <li>人工 7 次推翻模型，只救回 1 次，另外 6 次把对的改错了。</li>
+          <li>但只有 20 条、正例 5 条，置信区间宽得很，不能据此说"人不如机器"；主结论还是看 214 条测试集。</li>
+        </ul>
+        <div class="flags"><span class="flag">两轮原始凭证在</span><span class="flag">先人工 · 后看模型</span></div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <footer>
-    <span>《大数据与人工智能》课程核心实践 · 3 人组</span>
-    <span>数据源：B站公开视频 · 脱敏后入库 · AI 辅助整理、人工核查</span>
-  </footer>
+<section class="sec" id="method">
+  <div class="sec-head">
+    <div class="sec-no">④</div>
+    <h2>到底是怎么算的</h2>
+  </div>
+  <div class="sec-body">
+    <dl class="defs">
+      <div>
+        <dt>一条是什么</dt>
+        <dd>一条 B站公开视频稿件，一行就是一个标题。</dd>
+      </div>
+      <div>
+        <dt>填进去的 X</dt>
+        <dd>标题、三维标签（赛道 / 受众 / 情绪）、时段、时长、分区，还有这账号之前的互动中位数。<b>播放、点赞、评论这些发布后的结果，一概不许进模型</b>。</dd>
+      </div>
+      <div>
+        <dt>怎么算"爆"</dt>
+        <dd>发布后互动 ÷ 这账号此前最近 20 条的中位数，≥ 2.0 算爆；发出去不满 7 天的剔除。</dd>
+      </div>
+      <div>
+        <dt>怎么防作弊</dt>
+        <dd>按发布时间切，最后 20% 锁死当陌生测试集；标准化、向量化只在训练折上做；阈值只在开发集选，绝不拿测试集调。</dd>
+      </div>
+      <div>
+        <dt>没采到的</dt>
+        <dd>封面、投流、撞热点、创意和 IP 热度都拿不到；发不发、怎么改，最后还是编辑说了算。</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="team">
+  <div class="sec-head">
+    <div class="sec-no">⑤</div>
+    <h2>三个人各干了啥</h2>
+  </div>
+  <div class="sec-body">
+    <div class="team">
+      <div class="member">
+        <div class="no">DATA</div>
+        <b>袁玉明</b>
+        <div class="role">数据 + 口径</div>
+        <p>定相对打标口径，1071 条脱敏总表、零泄漏核验、岗位调研、DATA_CARD，自己标了 358 条。</p>
+      </div>
+      <div class="member">
+        <div class="no">MODEL</div>
+        <b>刘晓燕</b>
+        <div class="role">建模 + 评测</div>
+        <p>三档对照、指标和阈值、MODEL_CARD、评测脚本、简报和那个能点的演示页。</p>
+      </div>
+      <div class="member">
+        <div class="no">AUDIT</div>
+        <b>郭櫻</b>
+        <div class="role">审计 + 盲测</div>
+        <p>分组误差审计、85 条错例归因、20 条盲测凭证、边界清单和整份评测报告。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="verdict">
+  <div class="k">最后一页 · 我们的结论</div>
+  <h3><span>仅限小范围试用</span></h3>
+  <p>只在同一账号内做初筛排序：大号别用（正例全漏），小号别太信（误报九成），分数卡在 0.55–0.60 的一律编辑人工看一眼。它是个帮编辑粗筛的辅助，不是替编辑拍板的黑箱。</p>
+  <div class="pen">—— 第八组，2026 冬</div>
+</div>
+
+<section class="sec" id="reproduce">
+  <div class="sec-head">
+    <div class="sec-no">⑥</div>
+    <h2>想复现的话</h2>
+  </div>
+  <div class="sec-body">
+    <div class="repro">
+      <p>口径全写在 <a class="inline" href="https://yym113.github.io/group-homework/DATA_CARD.md">DATA_CARD.md</a> 和 <a class="inline" href="https://yym113.github.io/group-homework/MODEL_CARD.md">MODEL_CARD.md</a>，岗位依据在 <a class="inline" href="https://yym113.github.io/group-homework/%E5%B2%97%E4%BD%8D%E8%B0%83%E7%A0%94.md">岗位调研.md</a>。在仓库根目录跑 <code>py -3.12 scripts/run_eval.py</code>（装 pandas / numpy / scikit-learn，种子 42），评测结果就能重算出来。</p>
+      <p>公开的只有脱敏数据，没有 bvid、昵称、UID、Cookie；模型给的是"和这号过去像不像"的信号，不替代编辑的人工判断。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>《大数据与人工智能》课程核心实践 · 第八组（袁玉明 · 刘晓燕 · 郭櫻）</span>
+  <span>数据源：B站公开视频 · 脱敏后入库 · AI 辅助整理、三人人工核查</span>
+</footer>
 
 </div>
 </body>
