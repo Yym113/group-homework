@@ -146,6 +146,28 @@
   .pill.ex:active{animation:wiggle .35s ease-in-out}
   .divider{height:1px; background:repeating-linear-gradient(90deg,var(--line),var(--line) 6px,transparent 6px,transparent 10px); margin:22px 0 2px}
 
+  /* 粘贴近 20 条播放量 → 自动算中位数填入 */
+  .med{margin-top:7px}
+  .med summary{
+    cursor:pointer; list-style:none; display:inline-block;
+    font-family:var(--hand); font-size:12.5px; color:var(--blue);
+    border-bottom:1px dashed var(--blue); user-select:none;
+  }
+  .med summary::-webkit-details-marker{display:none}
+  .med summary::before{content:"＋ "}
+  .med[open] summary::before{content:"－ "}
+  .med summary:hover{color:var(--red); border-bottom-color:var(--red)}
+  .med textarea{
+    width:100%; margin-top:7px; border:1px solid var(--line); border-radius:2px; background:#FFFDF7;
+    padding:7px 9px; font:inherit; font-size:12.5px; line-height:1.55; color:var(--ink);
+    resize:vertical; min-height:50px;
+  }
+  .med textarea:focus{border-color:var(--red); box-shadow:0 0 0 3px var(--red-soft); outline:none}
+  .med .row{display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap}
+  .med-msg{font-family:var(--hand); font-size:12.5px; line-height:1.6; margin:0}
+  .med-msg.ok{color:var(--green)}
+  .med-msg.err{color:var(--red)}
+
   /* ============ 右侧：结果便利贴 ============ */
   .result{position:sticky; top:16px; background:var(--note); border-color:#D8C77D; animation:dropIn .55s .3s both, sway 7s ease-in-out .9s infinite}
   .result::before{left:46%; width:70px; animation:tapeIn .45s .65s both; transform-origin:center center}
@@ -283,6 +305,14 @@
             <button type="button" class="pill" data-hist="15000">中号 ≈15,000</button>
             <button type="button" class="pill" data-hist="350000">大号 ≈350,000</button>
           </div>
+          <details class="med">
+            <summary>粘贴近 20 条播放量，自动算中位</summary>
+            <textarea id="medInput" rows="2" placeholder="粘贴该账号此前最近 20 条视频的播放量，空格、逗号或换行隔开；“1.2万”这种写法也能认"></textarea>
+            <div class="row">
+              <button type="button" class="pill" id="medBtn">取中位数并填入</button>
+              <p class="med-msg" id="medMsg" aria-live="polite"></p>
+            </div>
+          </details>
         </div>
 
         <div class="field" style="margin-top:0">
@@ -521,6 +551,40 @@
   ["title","hist","dur","hour","category","track","audience","emotion"].forEach(function(id){
     $(id).addEventListener("input", compute);
     $(id).addEventListener("change", compute);
+  });
+
+  // 粘贴近 20 条播放量 → 取中位数填入（纯本机计算，不上传）
+  function parsePlays(s){
+    var out = [], m, re = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(万|w|W|亿)?/g;
+    while ((m = re.exec(s)) !== null) {
+      var v = parseFloat(m[1].replace(/,/g, ""));
+      if (m[2] === "亿") v *= 1e8;
+      else if (m[2]) v *= 1e4;
+      if (isFinite(v) && v >= 0) out.push(v);
+    }
+    return out;
+  }
+  function medianOf(a){
+    var b = a.slice().sort(function(x, y){ return x - y; }), n = b.length;
+    if (!n) return NaN;
+    return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2;
+  }
+  $("medBtn").addEventListener("click", function(){
+    var msg = $("medMsg");
+    var nums = parsePlays($("medInput").value);
+    if (!nums.length) {
+      msg.className = "med-msg err";
+      msg.textContent = "没认出数字：把播放量用空格、逗号或换行隔开再粘一次。";
+      return;
+    }
+    var med = Math.max(1, Math.round(medianOf(nums.slice(0, 20))));
+    $("hist").value = med;
+    compute();
+    var warn = "";
+    if (nums.length < 20) warn = "（只识别到 " + nums.length + " 条，正式口径是此前最近 20 条，仅供参考）";
+    else if (nums.length > 20) warn = "（识别到 " + nums.length + " 条，已按前 20 条算，请按从新到旧粘贴）";
+    msg.className = "med-msg ok";
+    msg.textContent = "中位数 = " + med.toLocaleString("zh-CN") + "，已填入上方" + warn;
   });
 
   // 首屏：示例 A
