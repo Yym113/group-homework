@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上线评估路演文稿 · 短视频标题爆款初筛</title>
+<style>
+  @page{ size:13.333in 7.5in; margin:0; }
+  *{box-sizing:border-box}
+  html,body{margin:0; padding:0}
+  body{
+    background:#DCE9E4;
+    color:#262522;
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .deck{display:flex; flex-direction:column; align-items:center; gap:20px; padding:20px 0; background:#C9D8D2}
+  .slide{
+    width:1280px; height:720px; position:relative; overflow:hidden;
+    background:linear-gradient(150deg,#DCE9E4 0%,#E6EDE8 50%,#EBDDE0 100%);
+    padding:46px 60px 58px;
+    page-break-after:always; break-after:page;
+  }
+  :root{
+    --ink:#262522; --ink2:#454843; --muted:#6E746E;
+    --line:#BFD0C8; --card:rgba(251,253,252,.84);
+    --zhusha:#B23A2E; --dianqing:#2F5D62; --zhuqing:#5E8060; --xiangse:#B8872A;
+    --yuebai:#DCE9E4; --ouhe:#EBDDE0;
+  }
+  .slide::before{
+    content:""; position:absolute; left:0; top:0; width:7px; height:100%;
+    background:linear-gradient(180deg,var(--zhusha) 0%,var(--dianqing) 55%,var(--zhuqing) 100%);
+  }
+  .top{display:flex; justify-content:space-between; align-items:center; font-size:14px; letter-spacing:.08em; color:var(--muted); margin-bottom:6px}
+  .top .chp{color:var(--zhusha); font-weight:700}
+  .top .proj{font-weight:500}
+  h1{margin:2px 0 0; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:43px; line-height:1.24; font-weight:700; letter-spacing:.01em}
+  h1 span{color:var(--dianqing)}
+  .sub{margin:9px 0 0; font-size:17px; color:var(--muted)}
+  .body{margin-top:24px}
+  .foot{
+    position:absolute; left:58px; right:58px; bottom:18px; display:flex; justify-content:space-between;
+    font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:6px;
+  }
+  .foot .pg{font-family:"Noto Serif SC","Songti SC",serif; color:var(--ink2); font-weight:700}
+
+  /* 通用卡片 */
+  .cards{display:grid; gap:14px}
+  .c{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 24px}
+  .c h3{margin:0 0 9px; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:21px; font-weight:700; display:flex; align-items:center; gap:8px}
+  .c h3 .dot{width:8px; height:8px; background:var(--zhusha); transform:rotate(45deg); display:inline-block; border-radius:1px; flex:0 0 auto}
+  .c h3.q .dot{background:var(--dianqing)}
+  .c p{margin:0; font-size:17.5px; line-height:1.64; color:var(--ink2)}
+  .c p b{color:var(--ink)}
+  .c p .hl{color:var(--zhusha); font-weight:700}
+  .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--dianqing);
+    background:rgba(47,93,98,.10); border-radius:3px; padding:1px 7px; vertical-align:2px; margin-right:5px;
+  }
+  .tag.red{color:var(--zhusha); background:rgba(178,58,46,.09)}
+  .tag.green{color:var(--zhuqing); background:rgba(94,128,96,.12)}
+  .mono{font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:13.5px}
+
+  /* P1 */
+  .verdict{display:flex; align-items:center; gap:18px; margin-top:20px}
+  .verdict .badge{
+    flex:0 0 auto; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:27px; font-weight:700;
+    color:#fff; background:var(--dianqing); padding:10px 26px; border-radius:8px; letter-spacing:.06em;
+  }
+  .verdict .reason{font-size:18.5px; line-height:1.58; color:var(--ink2)}
+  .verdict .reason b{color:var(--zhusha)}
+  .meta-row{display:grid; grid-template-columns:1.25fr 1fr; gap:16px; margin-top:22px}
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:22px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:13px 17px}
+  .kpi span{display:block; font-size:13.5px; color:var(--muted); line-height:1.35}
+  .kpi b{font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:30px; line-height:1.3}
+  .kpi b.dq{color:var(--dianqing)} .kpi b.zs{color:var(--zhusha)}
+  .team{margin:0; padding:0; list-style:none}
+  .team li{font-size:16.5px; color:var(--ink2); line-height:1.72; padding:2px 0}
+  .team li b{color:var(--ink)}
+
+  /* P2 flow */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:4px}
+  .lane{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 24px}
+  .lane h3{margin:0 0 13px; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:22px}
+  .lane.old h3{color:var(--muted)}
+  .lane.new h3{color:var(--dianqing)}
+  .steps{list-style:none; margin:0; padding:0}
+  .steps li{
+    position:relative; padding:11px 15px 11px 16px; margin-bottom:10px; font-size:17.2px; line-height:1.52;
+    border-radius:6px; background:#F4F9F7; color:var(--ink2); border-left:3px solid var(--line);
+  }
+  .steps li b{color:var(--ink)}
+  .steps li.ai{background:rgba(178,58,46,.06); border-left-color:var(--zhusha)}
+  .steps li.human{background:rgba(47,93,98,.07); border-left-color:var(--dianqing)}
+  .steps li .w{display:block; font-size:14px; color:var(--muted); margin-top:1px}
+  .arrow-down{text-align:center; color:var(--dianqing); font-size:18px; margin:-5px 0 5px}
+  .baseline-note{margin-top:12px; font-size:15.2px; color:var(--muted)}
+  .baseline-note b{color:var(--zhusha)}
+
+  /* P3 evidence */
+  .ev{display:grid; grid-template-columns:1.06fr .94fr; gap:18px}
+  table{width:100%; border-collapse:collapse; font-size:16px; background:rgba(251,253,252,.72); border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  th,td{padding:9px 10px; text-align:center; border-bottom:1px solid rgba(191,208,200,.65); line-height:1.36}
+  th{background:rgba(47,93,98,.10); color:var(--dianqing); font-weight:700; font-size:14px}
+  td:first-child, th:first-child{text-align:left}
+  tr:last-child td{border-bottom:0}
+  tr.main td{font-weight:700; background:rgba(178,58,46,.05); color:var(--ink)}
+  .note{margin-top:10px; font-size:14.8px; color:var(--muted); line-height:1.5}
+  .count-row{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:14px}
+  .cnt{background:#F4F9F7; border:1px solid var(--line); border-radius:6px; padding:9px 8px; text-align:center}
+  .cnt span{display:block; font-size:12.5px; color:var(--muted)}
+  .cnt b{font-family:"Noto Serif SC","Songti SC",serif; font-size:24px; color:var(--ink)}
+  .cnt.red b{color:var(--zhusha)} .cnt.dq b{color:var(--dianqing)}
+  .calc{margin-top:14px; padding:13px 17px; background:rgba(201,154,46,.10); border-left:3px solid var(--xiangse); border-radius:0 7px 7px 0; font-size:16px; line-height:1.62; color:var(--ink2)}
+  .calc b{color:var(--ink)}
+
+  /* P4 */
+  .case{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--zhusha); border-radius:8px; padding:18px 22px; margin-bottom:16px}
+  .case .ttl{font-size:18.5px; font-weight:700; margin-bottom:6px}
+  .case .ttl .id{font-family:ui-monospace,Consolas,monospace; font-size:13.5px; color:var(--muted); font-weight:400; margin-left:6px}
+  .case p{font-size:17px; line-height:1.66; color:var(--ink2)}
+  .case p b{color:var(--zhusha)}
+  .rules{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px}
+  .rule{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 17px}
+  .rule .n{font-family:"Noto Serif SC","Songti SC",serif; font-weight:700; color:var(--dianqing); font-size:16px; margin-bottom:5px}
+  .rule p{font-size:15.6px; line-height:1.6; color:var(--ink2)}
+  .rule p b{color:var(--ink)}
+
+  /* P5 */
+  .scope{display:grid; grid-template-columns:1.08fr .92fr; gap:18px}
+  .list{margin:0; padding:0; list-style:none}
+  .list li{font-size:16.2px; line-height:1.66; color:var(--ink2); padding:4px 0 4px 17px; position:relative}
+  .list li::before{content:""; position:absolute; left:1px; top:13px; width:6px; height:6px; border-radius:50%; background:var(--zhuqing)}
+  .list.no li::before{background:var(--zhusha); border-radius:1px; transform:rotate(45deg)}
+  .list li b{color:var(--ink)}
+
+  /* P6 */
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+
+  /* P7 */
+  .members{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .m{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 22px; display:flex; flex-direction:column}
+  .m .role{font-size:13px; color:var(--muted); letter-spacing:.06em}
+  .m h3{margin:3px 0 10px; font-family:"Noto Serif SC","Songti SC",serif; font-size:22px; font-weight:700}
+  .m h3 small{font-size:14.5px; color:var(--dianqing); font-weight:400; margin-left:4px}
+  .m .work{font-size:16.2px; line-height:1.66; color:var(--ink2)}
+  .m .decision{margin-top:auto; background:rgba(47,93,98,.07); border-left:3px solid var(--dianqing); border-radius:0 6px 6px 0; padding:10px 13px; font-size:15px; line-height:1.6; color:var(--ink2)}
+  .m .decision b{color:var(--dianqing)}
+  .m .decision .lab{display:block; font-size:12.5px; color:var(--muted); margin-bottom:2px}
+
+  /* P8 */
+  .p8 table{font-size:15.5px}
+  .p8 th,.p8 td{padding:12px 10px; height:66px}
+  .p8 th{font-size:14.5px}
+  .p8 td{color:var(--ink2); vertical-align:top}
+  .p8 td.empty{color:#A9B0A9; font-size:12.5px}
+  .p8 .tip{margin-top:14px; font-size:15px; color:var(--muted); line-height:1.55}
+  .p8 .tip b{color:var(--ink2)}
+
+  @media print{
+    .deck{display:block; padding:0; background:none}
+    .slide{margin:0; page-break-after:always}
+    .slide:last-child{page-break-after:auto}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ============ 1 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">01 / 上线结论</span><span class="proj">短视频标题爆款初筛 · 上线评估</span></div>
+  <h1>一条标题能不能超过账号常态？<br><span>先由模型排序，再由编辑拍板</span></h1>
+  <div class="verdict">
+    <div class="badge">仅限小范围试用</div>
+    <div class="reason">比“全判不爆”的基线有<b>真实增益</b>（Macro-F1 0.577 vs 0.428），但它只够做编辑复核前的排序参考：<b>小号误报多、大号易漏判</b>，不能自动决策。</div>
+  </div>
+  <div class="meta-row">
+    <div class="c">
+      <h3><span class="dot"></span>对标岗位与决策场景</h3>
+      <p>新媒体运营（<b>万影节拍数字传媒科技（苏州）有限公司 · 新媒体运营 · 91job · 2026-12-01</b>）：在视频发布前，对同一账号的待发选题做初筛排序，挑出更可能超过账号常态的候选优先打磨。</p>
+    </div>
+    <div class="c">
+      <h3 class="q"><span class="dot"></span>成员与分工</h3>
+      <ul class="team">
+        <li><b>袁玉明 #1</b> 数据：采集、清洗去重、脱敏与数据核验</li>
+        <li><b>刘晓燕 #2</b> 建模：三档对照、阈值评测、模型卡与演示页</li>
+        <li><b>郭櫻 #3</b> 审计：分组误差、20 条盲测与边界清单</li>
+      </ul>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>清洗后有效样本 · 14 个账号</span><b>1071 条</b></div>
+    <div class="kpi"><span>锁死测试集 · 正例 54 条</span><b>214 条</b></div>
+    <div class="kpi"><span>主模型 Macro-F1（阈值 0.60）</span><b class="zs">0.577</b></div>
+    <div class="kpi"><span>主模型 AUC</span><b class="dq">0.675</b></div>
+  </div>
+  <div class="foot"><span>口径：正例 = 发布满 7 天且互动 ≥ 该账号此前 20 条历史中位数的 2 倍</span><span class="pg">1 / 8</span></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">02 / 工作流改造</span><span class="proj">前后对比：哪一步交给模型，哪一步必须人拍板</span></div>
+  <h1>把“逐条凭感觉”改成<span>“先排序、再复核”</span></h1>
+  <p class="sub">模型只承担初筛排序；选题是否立项、标题怎么改、合规与价值判断始终由编辑拍板。</p>
+  <div class="compare body">
+    <div class="lane old">
+      <h3>改造前</h3>
+      <ol class="steps">
+        <li>每天面对整批待发选题，<b>逐条凭经验通读</b><span class="w">大号小号体量不同，“能不能爆”没有统一尺子</span></li>
+        <li>凭印象判断“这条可能不错”，<b>排优先级靠感觉</b><span class="w">容易先看会聊的，漏掉安静但有潜力的</span></li>
+        <li>选题会上直接拍板<span class="w">一旦押错，拍摄、剪辑、投流成本已经花出</span></li>
+      </ol>
+      <p class="baseline-note">痛点：<b>无量化依据、无统一基准、无复核留痕</b>。</p>
+    </div>
+    <div class="lane new">
+      <h3>改造后</h3>
+      <ol class="steps">
+        <li><b>输入（发布前可得）</b>：标题字数、发布时段、视频时长、内容分区、三维标签（赛道 / 受众 / 情绪钩子）、账号此前 20 条历史中位互动</li>
+        <div class="arrow-down">↓</div>
+        <li class="ai"><b>分类器初筛</b>：仅上下文逻辑回归，阈值 0.60；输出 0–1 分、判定与主要加/减分依据，按分数排候选</li>
+        <div class="arrow-down">↓</div>
+        <li class="human"><b>编辑人工拍板</b>：复核高分是否靠谱、低分是否被低估；决定立项、改标题、排期；合规与价值判断人工负责</li>
+      </ol>
+      <p class="baseline-note">边界：<b>模型只排序，不替代编辑；分数不跨账号比较</b>。</p>
+    </div>
+  </div>
+  <div class="foot"><span>人机分工原则：模型做可量化的初筛，人做需要判断与担责的拍板</span><span class="pg">2 / 8</span></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">03 / 两条硬证据</span><span class="proj">同一锁死测试集 214 条（正例 54 条）</span></div>
+  <h1>相对简单基线 <span>+0.149 Macro-F1</span>，代价是 69 条误报</h1>
+  <div class="ev body">
+    <div class="c">
+      <h3><span class="dot"></span>证据一：三档对照，真实增益</h3>
+      <table>
+        <thead><tr><th>方案（阈值由开发集 OOF 选出）</th><th>阈值</th><th>查准率</th><th>查全率</th><th>Macro-F1</th><th>AUC</th></tr></thead>
+        <tbody>
+          <tr><td>最笨基线：全判“不爆”</td><td>—</td><td>0.000</td><td>0.000</td><td>0.428</td><td>—</td></tr>
+          <tr class="main"><td>仅上下文 LR（主模型）</td><td>0.60</td><td>0.355</td><td>0.704</td><td>0.577</td><td>0.675</td></tr>
+          <tr><td>上下文 + 标题文本 LR</td><td>0.54</td><td>0.369</td><td>0.759</td><td>0.591</td><td>0.660</td></tr>
+        </tbody>
+      </table>
+      <p class="note">加标题文本只把 Macro-F1 抬高 0.014，AUC 反而低 0.015 → 主模型选更简单的仅上下文 LR。测试集只在最后考一次，没有用它调参。</p>
+    </div>
+    <div class="c">
+      <h3 class="q"><span class="dot"></span>证据二：误报漏报与人工工作量</h3>
+      <p style="margin-bottom:6px">主模型（阈值 0.60）在 214 条测试集上：</p>
+      <div class="count-row">
+        <div class="cnt dq"><span>命中 TP</span><b>38</b></div>
+        <div class="cnt red"><span>误报 FP</span><b>69</b></div>
+        <div class="cnt red"><span>漏报 FN</span><b>16</b></div>
+        <div class="cnt"><span>放行 TN</span><b>91</b></div>
+      </div>
+      <div class="calc">按每 <b>100 条候选</b>折算：约 <b>50 条</b>进入人工复核，比全量逐条看过省一半；仍抓住约 <b>70%</b> 的翻倍选题。复核名单里约 18 条真爆、约 32 条是误报（多花的复核时间）。<br>分数前 10% 的命中率 <b>40.9%</b>，是基准 25.2% 的 <b>1.6 倍</b>。</div>
+    </div>
+  </div>
+  <div class="foot"><span>所有数字由 scripts/run_eval.py 在本机复现；正例基准率 25.2%</span><span class="pg">3 / 8</span></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">04 / 失效场景与止损</span><span class="proj">一个真实漏报，讲清放任上线会怎样</span></div>
+  <h1>大号的真爆款被打到 <span>0.253 分</span>：全信模型就会先排掉它</h1>
+  <div class="case body">
+    <div class="ttl">真实漏报案例<span class="id">yym00581 · 仅上下文 LR · 阈值 0.60</span></div>
+    <p>标题：<b>「最热血的人尸大战！几十个士兵硬刚上千只丧尸！2026 最猛丧尸片《天启Z：新世界》，全程窒息压迫感拉满！」</b></p>
+    <p>该账号历史中位互动约 <b>42.7 万</b>（大号）；这条实际互动达账号常态的 <b>2.31 倍</b>（真爆）；模型只给 <b>0.253</b> 分，低于阈值 → 被初筛排到队尾。</p>
+    <p>原因：账号历史中位项在模型里是负系数——模型学到“历史中位越低越容易翻倍”，于是对<b>大号系统性保守</b>：大号组 7 条正例<b>全部漏报（7/7，漏报率 100%）</b>。</p>
+  </div>
+  <div class="rules">
+    <div class="rule"><div class="n">止损规则 ① 大号</div><p>历史中位 ≥ <b>2.4 万</b>的账号，<b>低分不得直接淘汰</b>，必须进入人工复看名单。</p></div>
+    <div class="rule"><div class="n">止损规则 ② 小号</div><p>历史中位 ≤ <b>1,334</b> 的账号，<b>高分不得直接立项</b>（该组误报率 <b>91.7%</b>），至少两人复核。</p></div>
+    <div class="rule"><div class="n">止损规则 ③ 总则</div><p>模型分数<b>只用于排序</b>，不作为选题否决依据；<b>不设任何自动淘汰</b>，编辑有最终否决权。</p></div>
+  </div>
+  <div class="foot"><span>业务后果：错过一条大号潜力选题，损失的是已经具备爆款基础的内容机会</span><span class="pg">4 / 8</span></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">05 / 适用范围与禁区</span><span class="proj">分组审计：不同体量账号表现差异明显</span></div>
+  <h1>中号账号相对可用，<span>小号与大号必须强制人工复核</span></h1>
+  <div class="scope body">
+    <div class="c">
+      <h3><span class="dot"></span>按账号体量三分位分组审计（主模型，阈值 0.60）</h3>
+      <table>
+        <thead><tr><th>子群体（历史中位互动）</th><th>样本</th><th>正例</th><th>误报率</th><th>漏报率</th><th>Macro-F1</th></tr></thead>
+        <tbody>
+          <tr><td>小号组（≤ 1,334）</td><td>75</td><td>27</td><td style="color:var(--zhusha);font-weight:700">91.7%</td><td>3.7%</td><td>0.344</td></tr>
+          <tr class="main"><td>中号组（1,402 – 20,056）</td><td>69</td><td>20</td><td>40.8%</td><td>40.0%</td><td>0.568</td></tr>
+          <tr><td>大号组（≥ 24,101）</td><td>70</td><td>7</td><td>7.9%</td><td style="color:var(--zhusha);font-weight:700">100.0%</td><td>0.453</td></tr>
+        </tbody>
+      </table>
+      <p class="note">模型把“历史中位越低越容易翻倍”学成了主规则：小号几乎全判正，大号 7 条正例全漏。<br>赛道核查：影视解说 463 条正例率 24.8%，低于总体 27.3%；带《片名》的 402 条 21.9%，不带书名号的 177 条 33.9% —— 数据不支持“影视类 / 写片名更易爆”。</p>
+    </div>
+    <div class="c">
+      <h3 class="q"><span class="dot"></span>能用在哪 · 哪些明确禁用</h3>
+      <p style="margin-bottom:4px"><span class="tag green">相对可靠</span></p>
+      <ul class="list">
+        <li><b>中体量账号</b>的候选排序（Macro-F1 0.568）</li>
+        <li>常规影视 / 情感类选题的<b>发表前初筛</b></li>
+        <li>编辑复核前的<b>优先级清单</b>，并附带加/减分依据</li>
+      </ul>
+      <p style="margin:8px 0 4px"><span class="tag red">明确禁区</span></p>
+      <ul class="list no">
+        <li>大号低分<b>直接淘汰</b>；小号高分<b>直接立项</b></li>
+        <li><b>跨账号比较分数</b>，或把分数当“爆款潜力”绝对值</li>
+        <li>用分数判断<b>内容价值 / 质量</b>，或做绩效、删稿依据</li>
+        <li>替代编辑拍板；涉及<b>合规、版权、事实核验</b>一律人工</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>分组审计由 #3 郭櫻复核；表中为建模侧初步结果，正式审计结论以审计报告为准</span><span class="pg">5 / 8</span></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">06 / 成本与回退</span><span class="proj">跑得起，也要知道什么时候停</span></div>
+  <h1>离线运行、<span>零调用成本</span>；每天监控，漂移就退回纯人工</h1>
+  <div class="two body">
+    <div class="c">
+      <h3><span class="dot"></span>运行成本（本机实测）</h3>
+      <ul class="list">
+        <li><b>单条打分</b>：演示页纯前端本地计算，<b>毫秒级</b>，不联网、<b>零 API 调用费</b></li>
+        <li><b>全量评测</b>：1071 条 × 2 模型 × 三档 + 5 折交叉验证，本机约 <b>14 秒</b></li>
+        <li><b>维护成本</b>：一张 1071 行 CSV + 一个评测脚本 + 一个离线页面，无服务器依赖</li>
+      </ul>
+      <p class="note">上线部署只需把同一脚本接到账号的发布前表单；不涉及用户隐私采集（账号仅存哈希 ID）。</p>
+    </div>
+    <div class="c">
+      <h3 class="q"><span class="dot"></span>效果衰减监测与回退预案</h3>
+      <ul class="list">
+        <li><b>每月看三件事</b>：正例率（基线 25.2%）、精确率 / 召回率、低分被人工翻案的比例</li>
+        <li><b>阈值每季度重选</b>：只在当月开发集上重扫；新一批数据到来先重选阈值再上线</li>
+        <li><b>每 3 个月复标 30–50 条</b>三维标签；三人词表先对齐再训练</li>
+      </ul>
+      <div class="calc" style="margin-top:8px">建议回退触发线：月度召回 <b>&lt; 50%</b>，或大号漏报仍 <b>&gt; 50%</b> → 暂停使用、退回纯人工；平台规则 / 题材 / 话术大改版 → 重新采数再评。</div>
+    </div>
+  </div>
+  <div class="foot"><span>原则：宁可退回纯人工，也不让编辑为模型的系统性偏差买单</span><span class="pg">6 / 8</span></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="slide">
+  <div class="top"><span class="chp">07 / 成员独立贡献</span><span class="proj">每人一句话 + 一次关键判断</span></div>
+  <h1>三个人，<span>各管一段、各自拍过板</span></h1>
+  <div class="members body">
+    <div class="m">
+      <div class="role">#1 数据工程</div>
+      <h3>袁玉明<small>数据</small></h3>
+      <div class="work">公开账号采集、清洗去重、脱敏分析表，以及 DATA_CARD 与核验脚本。<br>14 个账号、1071 条有效样本，全字段可溯源。</div>
+      <div class="decision"><span class="lab">关键决策</span>剔除发布不满 7 天的稿件，并把账号数从 15 校正为 14，<b>先保证“账号常态”口径准确</b>。</div>
+    </div>
+    <div class="m">
+      <div class="role">#2 建模评估</div>
+      <h3>刘晓燕<small>建模</small></h3>
+      <div class="work">重写统一评测脚本：按时间切分、测试集锁死、开发集按账号分组选阈值；完成三档对照、2 个模型、阈值取舍、模型卡与离线演示页。</div>
+      <div class="decision"><span class="lab">关键决策</span>否决“靠标题文本”的初版设想（加标题后 AUC 反降 0.015），<b>改回更简单的仅上下文 LR</b>。</div>
+    </div>
+    <div class="m">
+      <div class="role">#3 算法审计</div>
+      <h3>郭櫻<small>审计</small></h3>
+      <div class="work">分组误差审计、20 条匿名样本的纯人工盲测（先独立人工判断，再看模型建议），以及典型错例与边界清单。</div>
+      <div class="decision"><span class="lab">关键决策</span>坚持<b>先纯人工独立判断再对照模型</b>，防止模型建议先入为主，检验它到底帮人还是带偏人。</div>
+    </div>
+  </div>
+  <div class="foot"><span>每人只讲自己亲手做的那一步：遇到过什么错、怎么验证改好了</span><span class="pg">7 / 8</span></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="slide p8">
+  <div class="top"><span class="chp">08 / 现场修订记录</span><span class="proj">12-31 课堂评审后逐条补齐</span></div>
+  <h1>现场评审后<span>修订记录</span></h1>
+  <p class="sub">每一条追问对应一处修改：特征、阈值、规则或上线结论，改完同步模型卡、演示页并提交修订 PR。</p>
+  <div class="body">
+    <table>
+      <thead><tr><th style="width:42px">#</th><th style="width:26%">现场追问 / 暴露的漏洞</th><th>修订内容（特征 / 阈值 / 规则 / 结论）</th><th style="width:11%">负责人</th><th style="width:11%">状态</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
+        <tr><td>2</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
+        <tr><td>3</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
+        <tr><td>4</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
+      </tbody>
+    </table>
+    <p class="tip"><b>填写要求：</b>只记真实发生的追问与改动，不补写未做的改进；若现场结论不变，也写明“经追问复核，维持原结论”及理由。修订后更新 <span class="mono">MODEL_CARD.md</span> 对应小节，并在 1 月 1 日 18:00 前提交修订 PR。</p>
+  </div>
+  <div class="foot"><span>修订记录是路演文稿的最后一页，也是承诺：现场说过的每一条都落到文件里</span><span class="pg">8 / 8</span></div>
+</section>
+
+</div>
+</body>
+</html>
