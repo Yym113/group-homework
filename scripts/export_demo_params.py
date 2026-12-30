@@ -102,7 +102,10 @@ def main() -> None:
             "coefs": {c: coef[f"cat__{col}_{c}"] for c in cats},
         }
 
-    q1, q2 = dev["acct_hist_median_eng"].quantile([1 / 3, 2 / 3]).tolist()
+    # 体量分档阈值取测试集三分位，与 results/audit_group_fairness.csv、MODEL_CARD.md 第 4 节同口径
+    # （此前用开发集三分位 15470 / 293912.5，与审计表 1334.5 / 20056 不一致，2026-12-30 修正）
+    test = d.iloc[-n_test:].reset_index(drop=True)
+    q1, q2 = test["acct_hist_median_eng"].quantile([1 / 3, 2 / 3]).tolist()
     out = {
         "model": "context_lr",
         "threshold": THRESHOLD,
@@ -111,6 +114,7 @@ def main() -> None:
         "numeric": numeric,
         "categorical": categorical,
         "account_terciles": [float(q1), float(q2)],
+        "account_terciles_note": "测试集三分位（小号 ≤q1，中号 q1–q2，大号 >q2），与 results/audit_group_fairness.csv、MODEL_CARD.md 第 4 节同口径",
         "note": "仅上下文 LR：X = title_len, pub_hour, log1p(duration_sec), log1p(acct_hist_median_eng), category, tag_track, tag_audience, tag_emotion；不含标题文本语义",
     }
     OUT_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")

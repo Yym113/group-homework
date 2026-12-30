@@ -168,8 +168,9 @@
     }
   },
   "account_terciles": [
-    15470.0,
-    293912.5
+    1334.5,
+    20056.0
   ],
+  "account_terciles_note": "测试集三分位（小号 ≤q1，中号 q1–q2，大号 >q2），与 results/audit_group_fairness.csv、MODEL_CARD.md 第 4 节同口径",
   "note": "仅上下文 LR：X = title_len, pub_hour, log1p(duration_sec), log1p(acct_hist_median_eng), category, tag_track, tag_audience, tag_emotion；不含标题文本语义"
 }
