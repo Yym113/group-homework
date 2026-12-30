@@ -46,6 +46,17 @@
   }
   h1 span{color:var(--dianqing)}
   .sub{margin:0; color:var(--muted); font-size:12.5px}
+  .crosslinks{display:flex; justify-content:flex-end; margin:12px 0 0}
+  .crosslink{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 15px; border:1px solid var(--dianqing); border-radius:999px;
+    color:var(--dianqing); background:rgba(251,253,252,.78);
+    text-decoration:none; font-size:12.5px; font-weight:600;
+    transition:background .15s ease, color .15s ease;
+  }
+  .crosslink:hover{background:var(--dianqing); color:#fff}
+  .crosslink span{transition:transform .15s ease}
+  .crosslink:hover span{transform:translateX(-3px)}
   .layout{display:grid; grid-template-columns:1.18fr .82fr; gap:18px; margin-top:22px; align-items:start}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:12px;
@@ -142,6 +153,7 @@
   @media print{
     body{background:#fff}
     .card{box-shadow:none}
+    .crosslinks{display:none}
   }
 </style>
 </head>
@@ -154,6 +166,10 @@
     <h1>给一条待发选题，<span>看看模型怎么打分</span></h1>
     <p class="sub">主模型：仅上下文逻辑回归（LR） ｜ 阈值 0.60 ｜ 开发集 857 条训练 ｜ AI 辅助整理 · 本人已核查</p>
   </header>
+
+  <div class="crosslinks">
+    <a class="crosslink" href="eval_brief.html"><span>←</span> 回评测简报：看三档对照结果、阈值取舍与适用边界</a>
+  </div>
 
   <div class="layout">
 

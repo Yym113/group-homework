@@ -52,6 +52,17 @@
   }
   h1 span{color:var(--dianqing)}
   .sub{margin:0; color:var(--muted); font-size:13px}
+  .crosslinks{display:flex; justify-content:flex-end; margin:14px 0 0}
+  .crosslink{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 16px; border:1px solid var(--dianqing); border-radius:999px;
+    color:var(--dianqing); background:rgba(251,253,252,.78);
+    text-decoration:none; font-size:13px; font-weight:600;
+    transition:background .15s ease, color .15s ease;
+  }
+  .crosslink:hover{background:var(--dianqing); color:#fff}
+  .crosslink span{transition:transform .15s ease}
+  .crosslink:hover span{transform:translateX(3px)}
   .chips{display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 8px}
   .chip{
     background:var(--card); border:1px solid var(--line); border-radius:999px;
@@ -160,6 +171,7 @@
     body{background:#fff}
     .wrap{max-width:none; padding:0}
     .panel,.tier,.step{box-shadow:none}
+    .crosslinks{display:none}
   }
 </style>
 </head>
@@ -172,6 +184,10 @@
     <h1>标题能不能爆？<br><span>先看它能否超过账号常态</span></h1>
     <p class="sub">AI 辅助整理 · 本人已核查 ｜ 2026-12-29 ｜ Issue #2 建模评估（刘晓燕）</p>
   </header>
+
+  <div class="crosslinks">
+    <a class="crosslink" href="demo_estimator.html">去演示页：输入一条待发选题，看模型实时打分 <span>→</span></a>
+  </div>
 
   <div class="chips">
     <span class="chip">数据 <b>1071</b> 条</span>
