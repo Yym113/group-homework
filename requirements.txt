@@ -1,0 +1,4 @@
+# 复现环境：Python 3.12（版本号与 MODEL_CARD.md 第 7 节一致）
+numpy==2.5.4
+pandas==3.0.6
+scikit-learn==1.10.0
