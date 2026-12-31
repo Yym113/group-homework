@@ -36,7 +36,8 @@
 │   ├── split_annotation.py   # 按正负比例 + 账号打散拆三份盲标注表
 │   ├── auto_tag.py           # 三维标签规则预标
 │   ├── run_eval.py           # 一键复现三档对照与指标
-│   └── export_demo_params.py # 导出离线演示页参数
+│   ├── export_demo_params.py # 导出离线演示页参数
+│   └── predict.py            # 用 Python 给新样本打分（命令行，与演示页同公式）
 └── results/
     ├── eval_summary.csv / cv_dev_folds.csv / threshold_scan.csv / feature_importance.csv
     ├── audit_group_fairness.csv / audit_error_cases.csv
@@ -53,6 +54,21 @@ py -3.12 scripts/run_eval.py
 ```
 
 与 `MODEL_CARD.md` 保持一致；Linux/macOS 或已激活对应环境时可用 `python scripts/run_eval.py`。运行前需安装 `pandas`、`numpy`、`scikit-learn`（种子固定 42，输出阶梯对照表、混淆矩阵具体条数、Precision / Recall / Macro-F1 / AUC 等），并确认 `data/clean/analysis_table.csv` 与 `annotation/标注表_*.csv` 已就位。
+
+## 用 Python 给新样本打分（命令行）
+
+`results/demo_estimator.html` 不是静态页面：改标题、历史中位、时段、时长或任一标签，分数会按模型公式实时重算（内嵌的模型参数即 `results/demo_params.json`，由 Python 训练导出）。若需要用 Python 直接打分，可用 `scripts/predict.py`——只依赖标准库，读取同一份参数，结果与网页完全一致：
+
+```bash
+# 跑 3 条内置示例
+py -3.12 scripts/predict.py
+# 一条新样本（title 与 --hist 必填，其余有默认值）
+py -3.12 scripts/predict.py --title "《楚门的世界》结尾那扇门到底意味着什么？" --hist 1165 --duration 240 --hour 18 --category 182 --track 影视解说 --audience 影迷剧粉 --emotion 好奇
+# 批量：CSV（列名同 analysis_table.csv，可只留用到的列）
+py -3.12 scripts/predict.py --csv 新样本.csv
+```
+
+输出包含：分数、是否过阈值 0.60、贡献最大的前 4 项、体量档位及对应的复核风险提示。已验证：用该脚本对 `results/test_set_214.csv` 的 214 条逐条复算，与 `results/test_predictions.csv` 中 `score_context_lr` 最大误差 2.2e-16，阈值判定 214/214 一致。`scripts/run_eval.py` 负责训练与全部评测，`scripts/predict.py` 负责对新样本出分，两者共用同一套参数口径。
 
 ## 数据与隐私合规
 

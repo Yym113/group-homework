@@ -112,5 +112,7 @@
   - `results/feature_importance.csv`：LR 特征系数（仅作解释参考，非因果）；
   - `results/eval_brief.html`：可直接双击打开/打印的评测简报（浅色底，中国传统色配色，离线单文件）；
   - `results/demo_estimator.html`：**离线实机演示页（发布前初筛试算）**，输入标题与账号/分区/时段/时长/三维标签，本地实时输出分数、判定、依据与复核风险提示；参数由 `scripts/export_demo_params.py` 导出到 `results/demo_params.json`，与主模型 `context_lr` 同参（仅上下文，不含标题语义，只取标题字数）；
+  - `scripts/predict.py`：**Python 命令行打分入口**（仅标准库），读取 `results/demo_params.json` 对一条/批量新样本输出分数、判定与主要贡献；与演示页同公式，对 `results/test_set_214.csv` 逐条复算与 `results/test_predictions.csv` 的 `score_context_lr` 最大误差 2.2e-16、阈值判定 214/214 一致；
+  - `results/test_set_214.csv`：按既有切分规则从分析表抽出的 214 条锁定测试集独立清单（54 正例 / 12 账号，三维标签已并入）；
   - `results/run_meta.json`：切分、模型、阈值、环境元信息。
-- **AI 辅助声明**：本文档、`scripts/run_eval.py`、`scripts/export_demo_params.py` 与演示页由 AI 辅助整理/编写，数值由本地脚本实际运行产出并由刘晓燕核查；模型结论与局限已如实披露，未虚构任何指标。
+- **AI 辅助声明**：本文档、`scripts/run_eval.py`、`scripts/export_demo_params.py`、`scripts/predict.py` 与演示页由 AI 辅助整理/编写，数值由本地脚本实际运行产出并由刘晓燕核查；模型结论与局限已如实披露，未虚构任何指标。
