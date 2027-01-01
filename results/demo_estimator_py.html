@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B站短视频标题 · 发布前初筛试算</title>
+<style>
+  :root{
+    --paper:#F4EFE3;
+    --paper-2:#EBE4D3;
+    --sheet:#FCFAF3;
+    --ink:#25231F;
+    --ink-2:#4E4940;
+    --muted:#8A8274;
+    --line:#D6CDB8;
+    --red:#C8443C;
+    --red-soft:rgba(200,68,60,.09);
+    --marker:rgba(240,206,84,.55);
+    --note:#FFF3B0;
+    --blue:#3E6A8E;
+    --green:#3D6B54;
+    --tape:rgba(206,196,172,.62);
+    --hand:"KaiTi","STKaiti","楷体","Kaiti SC",cursive;
+    --body:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    --serif:Georgia,"Songti SC","STSong","SimSun",serif;
+  }
+  /* ---- 手记式动效：纸条落桌、印章盖下、胶带贴上、马克笔划过 ---- */
+  @keyframes dropIn{from{transform:translateY(-10px); opacity:.55} to{transform:none; opacity:1}}
+  @keyframes stampIn{from{transform:rotate(-17deg) scale(1.35); opacity:0} to{transform:rotate(-6deg) scale(1); opacity:.72}}
+  @keyframes tapeIn{from{transform:scaleX(.15); opacity:0} to{transform:scaleX(1); opacity:1}}
+  @keyframes markerIn{to{background-size:100% 100%}}
+  @keyframes sway{0%,100%{transform:rotate(-.5deg)} 50%{transform:rotate(.5deg)}}
+  @keyframes wobble{0%,100%{transform:rotate(-1.5deg)} 50%{transform:rotate(1.5deg)}}
+  @keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.12)}}
+  @keyframes lineIn{from{opacity:.35; transform:translateX(-8px)} to{opacity:1; transform:none}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+  @keyframes markPulse{0%,100%{opacity:.5} 50%{opacity:1}}
+  @keyframes scorePop{0%{transform:scale(.92)} 60%{transform:scale(1.05)} 100%{transform:scale(1)}}
+  @keyframes lineDraw{from{transform:scaleY(0)} to{transform:scaleY(1)}}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background-color:var(--paper);
+    font-family:var(--body); font-size:14.5px; line-height:1.8;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    background-image:
+      linear-gradient(90deg, transparent 0, transparent 77px, rgba(200,68,60,.18) 77px, rgba(200,68,60,.18) 78px, transparent 78px),
+      repeating-linear-gradient(0deg, transparent, transparent 33px, rgba(120,105,80,.075) 33px, rgba(120,105,80,.075) 34px);
+  }
+  body::after{
+    content:""; position:fixed; left:calc(50% - 540px + 33px); top:118px; bottom:0; width:12px;
+    z-index:0; pointer-events:none;
+    background-image:radial-gradient(circle, var(--paper-2) 5px, transparent 5.6px);
+    background-size:12px 340px; background-repeat:repeat-y;
+    box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:30px 28px 42px 100px; position:relative; z-index:1}
+
+  /* ============ 头部：手写抬头 + 红笔印章 ============ */
+  .hero{position:relative; padding:6px 0 24px; border-bottom:2px solid var(--ink)}
+  .seal{
+    position:absolute; right:4px; top:2px; width:88px; height:88px;
+    border:2.5px solid var(--red); border-radius:50%; color:var(--red);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:var(--hand); font-size:14px; line-height:1.3; font-weight:700;
+    transform:rotate(-6deg); opacity:.72; letter-spacing:.05em;
+    animation:stampIn .7s cubic-bezier(.2,.9,.2,1) .15s both;
+  }
+  .seal::after{content:""; position:absolute; inset:4px; border:1px solid var(--red); border-radius:50%; opacity:.55}
+  .eyebrow{
+    margin:0 0 12px; color:var(--red); font-family:var(--hand);
+    font-size:16px; letter-spacing:.03em; display:inline-block;
+    animation:dropIn .5s .05s both;
+  }
+  .eyebrow::before{content:"✎ "; font-size:19px}
+  h1{
+    margin:0 0 12px; font-family:var(--hand); font-weight:400;
+    font-size:clamp(27px,3.4vw,40px); line-height:1.35;
+    animation:dropIn .5s .12s both;
+  }
+  h1 span{
+    color:var(--red); padding:0 3px;
+    background-image:linear-gradient(180deg,transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%);
+    background-repeat:no-repeat; background-size:0% 100%;
+    animation:markerIn .75s .55s ease-out forwards;
+  }
+  .sub{margin:0; color:var(--muted); font-family:var(--hand); font-size:13.5px; line-height:1.8; animation:dropIn .5s .18s both}
+  .crosslinks{display:flex; justify-content:flex-end; margin:14px 0 0; animation:dropIn .5s .24s both}
+  .crosslink{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px 14px; border:1.5px solid var(--ink); color:var(--ink);
+    background:var(--sheet); box-shadow:2px 2px 0 var(--ink);
+    text-decoration:none; font-family:var(--hand); font-size:13px;
+    transition:transform .16s ease, box-shadow .16s ease, color .16s ease;
+  }
+  .crosslink:hover{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); color:var(--red)}
+  .crosslink span{color:var(--red); font-size:16px}
+
+  /* ============ 剪报式布局 ============ */
+  .layout{display:grid; grid-template-columns:1.18fr .82fr; gap:22px; margin-top:26px; align-items:start}
+  .card{
+    background:var(--sheet); border:1px solid var(--line);
+    padding:22px 24px; box-shadow:3px 4px 10px rgba(92,78,52,.13);
+    position:relative;
+    animation:dropIn .55s .2s backwards;
+    transition:transform .22s ease, box-shadow .22s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:5px 7px 15px rgba(92,78,52,.18)}
+  .card::before{
+    content:""; position:absolute; top:-10px; left:40%; width:64px; height:21px;
+    background:var(--tape); z-index:2;
+    animation:tapeIn .45s .5s both;
+    transform-origin:center center;
+  }
+  .card h3{
+    margin:0 0 12px; font-family:var(--hand); font-weight:400;
+    font-size:18px; display:flex; align-items:center; gap:9px;
+  }
+  .diamond{width:9px; height:9px; background:var(--red); transform:rotate(45deg); display:inline-block; border-radius:1px; animation:pulse 2.6s ease-in-out infinite}
+  .field{margin-top:16px}
+  .field:first-of-type{margin-top:0}
+  .field > label{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:13px; font-weight:600; margin-bottom:6px}
+  .field label .hint{font-weight:400; font-size:12px; color:var(--muted); font-family:var(--hand)}
+  input[type=text], input[type=number], select{
+    width:100%; border:1px solid var(--line); border-radius:2px; background:#FFFDF7;
+    padding:9px 11px; font:inherit; color:var(--ink); outline:none;
+    font-family:var(--body);
+  }
+  input[type=text]{font-size:15px; padding:10px 12px}
+  input:focus, select:focus{border-color:var(--red); box-shadow:0 0 0 3px var(--red-soft)}
+  .tiny{margin:7px 0 0; font-size:12.5px; color:var(--muted); line-height:1.75; font-family:var(--hand)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:15px 16px}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .quick{display:flex; flex-wrap:wrap; gap:7px; margin-top:7px; align-items:center}
+  .quick span{font-size:12.5px; color:var(--muted); font-family:var(--hand)}
+  .pill{
+    border:1px solid var(--line); background:#FFFDF7; color:var(--ink-2);
+    font:inherit; font-family:var(--hand); font-size:12.5px; padding:3px 11px;
+    border-radius:0; cursor:pointer;
+    transition:transform .14s ease, background .14s ease, color .14s ease, border-color .14s ease;
+  }
+  .pill:hover{border-color:var(--red); color:var(--red); background:var(--red-soft); transform:translateY(-1px)}
+  .pill:active{transform:translateY(0) scale(.96)}
+  .pill.ex{border-color:var(--ink); color:var(--ink); box-shadow:1px 1px 0 var(--ink)}
+  .pill.ex:hover{background:var(--note); color:var(--ink); transform:translateY(-1px)}
+  .pill.ex:active{animation:wiggle .35s ease-in-out}
+  .divider{height:1px; background:repeating-linear-gradient(90deg,var(--line),var(--line) 6px,transparent 6px,transparent 10px); margin:22px 0 2px}
+
+  /* ============ 右侧：结果便利贴 ============ */
+  .result{position:sticky; top:16px; background:var(--note); border-color:#D8C77D; animation:dropIn .55s .3s both, sway 7s ease-in-out .9s infinite}
+  .result::before{left:46%; width:70px; animation:tapeIn .45s .65s both; transform-origin:center center}
+  .result h3{font-family:var(--hand); font-size:18px}
+  .score-head{display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--ink-2); font-family:var(--hand)}
+  .score-head b{color:var(--muted); font-weight:400; font-size:12px}
+  .score-row{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:2px}
+  .score{
+    font-family:var(--serif); font-size:56px; line-height:1.05; font-weight:700;
+    letter-spacing:-.01em; display:inline-block;
+    animation:scorePop .45s .4s both;
+  }
+  .score.hit{color:var(--red)}
+  .score.calm{color:var(--blue)}
+  .verdict{
+    font-size:12.5px; font-weight:700; border-radius:0; padding:3px 10px;
+    color:#FFF6EC; background:var(--blue); border:1.5px solid var(--ink);
+    box-shadow:2px 2px 0 var(--ink); font-family:var(--hand);
+    transition:transform .2s ease;
+  }
+  .verdict:hover{transform:translateY(-2px)}
+  .verdict.hit{background:var(--red); border-color:var(--red); box-shadow:2px 2px 0 #8E2E29}
+  .verdict-sub{margin:10px 0 0; font-size:13px; color:var(--ink-2); line-height:1.8; font-family:var(--hand)}
+  .gauge{position:relative; height:12px; border-radius:2px; background:var(--paper-2); margin:16px 0 6px; border:1px solid var(--line)}
+  .gauge i{display:block; height:100%; border-radius:2px; background:var(--blue); transition:width .25s ease}
+  .gauge i.hit{background:var(--red)}
+  .gauge b{position:absolute; top:-5px; bottom:-5px; width:2.5px; background:var(--ink); left:60%; animation:markPulse 2.4s ease-in-out infinite}
+  .gauge-labels{display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); font-family:var(--hand)}
+  .risk{
+    margin-top:16px; border-left:4px solid transparent;
+    background:var(--red-soft); padding:11px 14px; border-radius:0; position:relative;
+  }
+  .risk::before{content:""; position:absolute; left:-4px; top:0; bottom:0; width:4px; background:var(--red); transform-origin:top; animation:lineDraw .5s .8s both}
+  .risk b{font-size:13px; color:var(--red); font-family:var(--hand)}
+  .risk p{margin:4px 0 0; font-size:12.5px; color:var(--ink-2); line-height:1.8}
+  .basis{margin-top:18px}
+  .basis h4{margin:0 0 8px; font-size:13.5px; font-family:var(--hand); color:var(--ink)}
+  .basis h4::before{content:"✳ "; color:var(--red)}
+  .basis ul{list-style:none; padding:0; margin:0}
+  .basis li{
+    display:flex; justify-content:space-between; gap:10px; align-items:baseline;
+    padding:7px 0; border-top:1px dashed var(--line); font-size:12.5px;
+    animation:lineIn .32s ease both;
+  }
+  .basis li:nth-child(2){animation-delay:.06s}
+  .basis li:nth-child(3){animation-delay:.12s}
+  .basis li:nth-child(4){animation-delay:.18s}
+  .basis li:first-child{border-top:0}
+  .basis li .why{color:var(--ink-2)}
+  .basis li b{font-variant-numeric:tabular-nums; white-space:nowrap; font-family:var(--serif); font-size:14px}
+  .up{color:var(--red)}
+  .down{color:var(--blue)}
+  .foot-note{margin-top:16px; padding-top:12px; border-top:1px dashed #C9B86E}
+  footer{
+    margin-top:24px; color:var(--muted); font-size:12px; font-family:var(--hand);
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    border-top:1px dashed var(--line); padding-top:14px;
+    animation:dropIn .5s .6s both;
+  }
+  .mono{font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:11.5px; color:var(--ink-2)}
+  .tag{
+    display:inline-block; font-size:11.5px; color:var(--red); background:transparent;
+    border:1px solid var(--red); border-radius:0; padding:0 6px; margin-left:5px;
+    vertical-align:1px; font-family:var(--hand);
+    animation:wobble 3.6s ease-in-out infinite;
+  }
+  @media (max-width:860px){
+    body::after{display:none}
+    .wrap{padding:24px 20px 36px 34px}
+    .layout{grid-template-columns:1fr}
+    .result{position:static}
+    .seal{display:none}
+    h1{font-size:30px}
+    .grid3{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 30px 14px}
+    .grid2,.grid3{grid-template-columns:1fr}
+    .card{padding:18px 16px}
+    .score{font-size:48px}
+    .crosslinks{justify-content:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important; transition:none!important}
+  }
+  @media print{
+    *,*::before,*::after{animation:none!important; transition:none!important}
+    body{background:#fff}
+    .card{box-shadow:none}
+    .crosslinks{display:none}
+  }
+  .py-live{margin:6px 0 10px;padding:6px 10px;border:1px dashed var(--ink-2);border-radius:6px;font-size:12px;line-height:1.4;color:var(--ink-2);background:rgba(255,255,255,.5);word-break:break-all}
+  .py-live.ok{border-color:var(--green);color:var(--green);background:rgba(61,107,84,.08)}
+  .py-live.err{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+  @media print{.py-live{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="seal">标题<br>初筛</div>
+    <p class="eyebrow">B站短视频标题 · 发布前初筛试算</p>
+    <h1>给一条待发选题，<span>看看模型怎么打分</span></h1>
+    <p class="sub">主模型：仅上下文逻辑回归（LR） ｜ 阈值 0.60 ｜ 开发集 857 条训练 ｜ AI 辅助整理 · 本人已核查</p>
+  </header>
+
+  <div class="crosslinks">
+    <a class="crosslink" href="eval_brief.html"><span>←</span> 回评测简报：看三档对照结果、阈值取舍与适用边界</a>
+  </div>
+
+  <div class="layout">
+
+    <section class="card">
+      <h3><span class="diamond"></span>输入这条待发选题</h3>
+
+      <div class="field">
+        <label for="title">选题标题 <span class="hint" id="lenHint">0 字</span></label>
+        <input id="title" type="text" maxlength="80" autocomplete="off" placeholder="输入一条准备发布的视频标题…">
+        <div class="quick">
+          <span>快速填入：</span>
+          <button type="button" class="pill ex" data-ex="0">示例 A · 影视解说·小号</button>
+          <button type="button" class="pill ex" data-ex="1">示例 B · 情感治愈·大号</button>
+          <button type="button" class="pill ex" data-ex="2">示例 C · 知识科普·中号</button>
+        </div>
+        <p class="tiny">主模型不读取标题语义，只取标题字数；评测显示加入标题文本后增益很小（Macro-F1 +0.014、AUC −0.015），因此正式主模型只使用发布前已知的上下文与三维标签。</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3 style="margin-top:16px"><span class="diamond"></span>发布前已知的账号与发布信息</h3>
+
+      <div class="grid2">
+        <div class="field" style="margin-top:0">
+          <label for="hist">账号历史中位互动 <span class="hint">过去作品互动中位数</span></label>
+          <input id="hist" type="number" min="1" step="100" value="1200" inputmode="numeric">
+          <div class="quick">
+            <button type="button" class="pill" data-hist="1000">小号 ≈1,000</button>
+            <button type="button" class="pill" data-hist="15000">中号 ≈15,000</button>
+            <button type="button" class="pill" data-hist="350000">大号 ≈350,000</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:0">
+          <label for="hour">发布时段</label>
+          <select id="hour"></select>
+          <p class="tiny">按自然小时（0–23 点）</p>
+        </div>
+
+        <div class="field" style="margin-top:0">
+          <label for="dur">视频时长 <span class="hint">秒</span></label>
+          <input id="dur" type="number" min="1" step="1" value="240" inputmode="numeric">
+          <div class="quick">
+            <button type="button" class="pill" data-dur="60">1 分钟</button>
+            <button type="button" class="pill" data-dur="180">3 分钟</button>
+            <button type="button" class="pill" data-dur="600">10 分钟</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:0">
+          <label for="category">内容分区 <span class="hint" id="catHint"></span></label>
+          <select id="category"></select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3 style="margin-top:16px"><span class="diamond"></span>标题三维标签<span class="tag">发布前人工标注</span></h3>
+      <div class="grid3">
+        <div class="field" style="margin-top:0">
+          <label for="track">赛道</label>
+          <select id="track"></select>
+        </div>
+        <div class="field" style="margin-top:0">
+          <label for="audience">受众</label>
+          <select id="audience"></select>
+        </div>
+        <div class="field" style="margin-top:0">
+          <label for="emotion">情绪钩子</label>
+          <select id="emotion"></select>
+        </div>
+      </div>
+      <p class="tiny">三维标签由人工看标题标注，上线前需要自动打标器或由运营在发布前填写。</p>
+    </section>
+
+    <aside class="card result">
+      <h3><span class="diamond"></span>模型判断</h3>
+      <div class="py-live" id="pyState">正在连接 Python 服务…</div>
+      <div class="score-head"><span>模型分数</span><b>判定阈值 0.60</b></div>
+      <div class="score-row">
+        <span class="score hit" id="score">0.90</span>
+        <span class="verdict hit" id="verdict">高于阈值 · 建议优先打磨</span>
+      </div>
+      <div class="gauge"><i id="gaugeFill" class="hit" style="width:90%"></i><b title="阈值 0.60"></b></div>
+      <div class="gauge-labels"><span>0</span><span>阈值 0.60（黑线）</span><span>1.0</span></div>
+      <p class="verdict-sub" id="verdictSub">模型认为：相对该账号平时的表现，这条选题更可能翻倍。建议放入候选池前排，再由编辑人工判断。</p>
+
+      <div class="risk">
+        <b>人工复核风险提示 · <span id="riskGroup">小号组</span></b>
+        <p id="riskText"></p>
+      </div>
+
+      <div class="basis">
+        <h4>判断依据（模型实际加减分项）</h4>
+        <ul id="basisList"></ul>
+      </div>
+
+      <div class="foot-note">
+        <p class="tiny" style="margin-top:0">分数是“同账号内初筛排序”的模型打分，不是真实概率，也不能跨账号比较；最终是否发布/改标题由编辑决定。本页每次输入都会发到本机 Python 服务（serve_demo.py）实时现算，页面只负责显示结果。</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer>
+    <div>参数来源：<span class="mono">results/demo_params.json</span>（由 <span class="mono">scripts/export_demo_params.py</span> 导出） ｜ 模型：<span class="mono">context_lr</span>，开发集 857 条训练，锁定测试集未参与</div>
+    <div>演示文件：<span class="mono">demo_estimator.html</span></div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var P = {"model":"context_lr","threshold":0.6,"intercept":-0.5318368841809403,"trained_on":{"rows":857,"positives":238,"date":"开发集（按时间前 80%）"},"numeric":{"title_len":{"label":"标题字数","mean":30.247374562427073,"scale":10.921142854654377,"coef":-0.3030473153302711},"pub_hour":{"label":"发布时段（点）","mean":14.96149358226371,"scale":4.184726533352405,"coef":-0.024827187191684013},"duration_log":{"label":"视频时长（取对数）","mean":7.312618365623538,"scale":1.9975570049912665,"coef":0.5618752324098687},"hist_log":{"label":"账号历史中位互动（取对数）","mean":10.739575725771989,"scale":2.0756469323806814,"coef":-1.3763218840870997}},"categorical":{"category":{"label":"内容分区","categories":["182","183","184","21","228","24","242","250","261","29","71"],"counts":{"182":325,"183":184,"184":44,"21":118,"228":177,"24":1,"242":4,"250":1,"261":1,"29":1,"71":1},"coefs":{"182":2.0350472422592754,"183":-1.4937279497526987,"184":-0.5806386654975432,"21":0.3160754155596232,"228":1.1206461504187837,"24":-0.07930604831468431,"242":-0.6450131133263024,"250":-0.1267344332573342,"261":-0.08190250248924275,"29":-0.33197965450207445,"71":-0.27745422674236725}},"tag_track":{"label":"赛道标签","categories":["其他","影视混剪","影视解说","情感治愈","搞笑段子","生活vlog","知识科普"],"counts":{"其他":96,"影视混剪":86,"影视解说":372,"情感治愈":259,"搞笑段子":33,"生活vlog":5,"知识科普":6},"coefs":{"其他":0.38480092041297725,"影视混剪":0.22167768730924362,"影视解说":0.09784801860489688,"情感治愈":-0.4432775687344239,"搞笑段子":0.6803397188289871,"生活vlog":-0.8002645322006482,"知识科普":-0.28611202986560663}},"tag_audience":{"label":"受众标签","categories":["学生","宝妈","年轻女性","影迷剧粉","泛大众","职场人"],"counts":{"学生":12,"宝妈":1,"年轻女性":149,"影迷剧粉":367,"泛大众":322,"职场人":6},"coefs":{"学生":-0.0766866693632801,"宝妈":0.45060380140540723,"年轻女性":0.0474959336981263,"影迷剧粉":-0.4385063791572042,"泛大众":-0.3042335758359707,"职场人":0.17633910360835037}},"tag_emotion":{"label":"情绪钩子标签","categories":["共鸣","好奇","怀旧","悬念","愤怒","无明显钩子","治愈","爽感"],"counts":{"共鸣":212,"好奇":179,"怀旧":44,"悬念":93,"愤怒":1,"无明显钩子":190,"治愈":80,"爽感":58},"coefs":{"共鸣":-0.13188070292260481,"好奇":0.5636610713780721,"怀旧":0.10015810457980441,"悬念":-0.1759438832505182,"愤怒":-0.3058310295391044,"无明显钩子":-0.06382036825451098,"治愈":-0.31128164478001563,"爽感":0.17995066714430633}}},"account_terciles":[1334.5,20056.0],"account_terciles_note":"测试集三分位（小号 ≤q1，中号 q1–q2，大号 >q2），与 audit_group_fairness.csv 同口径","note":"仅上下文 LR：X = title_len, pub_hour, log1p(duration_sec), log1p(acct_hist_median_eng), category, tag_track, tag_audience, tag_emotion；不含标题文本语义"};
+  var $ = function(id){ return document.getElementById(id); };
+
+  var EXAMPLES = [
+    {title:"《哪吒之魔童降世》为什么能拿50亿票房？", hist:1200, hour:18, dur:240, cat:"182", track:"影视解说", audience:"影迷剧粉", emotion:"好奇"},
+    {title:"深夜一个人吃饭，突然想起小时候的那碗面", hist:350000, hour:21, dur:95, cat:"183", track:"情感治愈", audience:"泛大众", emotion:"无明显钩子"},
+    {title:"3分钟搞懂排序算法：程序员面试必看", hist:15000, hour:12, dur:180, cat:"228", track:"知识科普", audience:"学生", emotion:"无明显钩子"}
+  ];
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+
+  // 填充下拉：时段
+  var hourSel = $("hour");
+  for (var h = 0; h < 24; h++) {
+    var o = document.createElement("option");
+    o.value = h; o.textContent = h + " 点";
+    hourSel.appendChild(o);
+  }
+  hourSel.value = "18";
+
+  // 分区（按开发集样本量从多到少）
+  var catSel = $("category");
+  var cats = P.categorical.category.categories.slice();
+  cats.sort(function(a,b){ return (P.categorical.category.counts[b]||0) - (P.categorical.category.counts[a]||0); });
+  cats.forEach(function(c){
+    var o = document.createElement("option");
+    o.value = c; o.textContent = "分区 " + c + "（训练样本 " + (P.categorical.category.counts[c]||0) + " 条）";
+    catSel.appendChild(o);
+  });
+  catSel.value = "182";
+
+  // 三维标签
+  function fillTag(id, key, def){
+    var sel = $(id);
+    var arr = P.categorical[key].categories.slice();
+    arr.sort(function(a,b){ return (P.categorical[key].counts[b]||0) - (P.categorical[key].counts[a]||0); });
+    arr.forEach(function(c){
+      var o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    });
+    sel.value = def;
+  }
+  fillTag("track", "tag_track", "影视解说");
+  fillTag("audience", "tag_audience", "影迷剧粉");
+  fillTag("emotion", "tag_emotion", "好奇");
+
+  function numVal(id, fallback, min){
+    var v = parseFloat($(id).value);
+    if (!isFinite(v)) v = fallback;
+    return Math.max(min, v);
+  }
+
+  function computeLocal(){
+    var title = $("title").value.trim();
+    var tlen = Array.from(title).length;
+    $("lenHint").textContent = tlen + " 字";
+
+    var hist = numVal("hist", 30000, 1);
+    var hour = parseFloat(hourSel.value);
+    var dur = numVal("dur", 180, 1);
+    var cat = catSel.value;
+    var track = $("track").value;
+    var aud = $("audience").value;
+    var emo = $("emotion").value;
+
+    var x = {
+      title_len: tlen,
+      pub_hour: hour,
+      duration_log: Math.log1p(dur),
+      hist_log: Math.log1p(hist)
+    };
+
+    var s = P.intercept;
+    var contrib = [];
+    Object.keys(P.numeric).forEach(function(k){
+      var f = P.numeric[k];
+      var c = f.coef * (x[k] - f.mean) / f.scale;
+      s += c;
+      contrib.push({label: f.label, val: c, key: k});
+    });
+    [["category", cat], ["tag_track", track], ["tag_audience", aud], ["tag_emotion", emo]].forEach(function(pair){
+      var f = P.categorical[pair[0]];
+      var c = f.coefs[pair[1]] || 0;
+      s += c;
+      contrib.push({label: f.label + "·" + pair[1], val: c, key: pair[0]});
+    });
+
+    var score = 1 / (1 + Math.exp(-s));
+    var hit = score >= P.threshold;
+    applyResult(score, hit, contrib, hist);
+  }
+
+  function applyResult(score, hit, contrib, hist){
+    // 分数与判定
+    var scEl = $("score"), vEl = $("verdict"), fill = $("gaugeFill"), vSub = $("verdictSub");
+    scEl.textContent = score.toFixed(2);
+    scEl.className = "score " + (hit ? "hit" : "calm");
+    vEl.className = "verdict " + (hit ? "hit" : "calm");
+    vEl.textContent = hit ? "高于阈值 · 建议优先打磨" : "低于阈值 · 建议常规排期";
+    fill.className = hit ? "hit" : "";
+    fill.style.width = Math.max(2, Math.min(100, score * 100)).toFixed(1) + "%";
+    vSub.textContent = hit
+      ? "模型认为：相对该账号平时的表现，这条选题更可能翻倍。建议放入候选池前排，再由编辑人工判断。"
+      : "模型认为：相对该账号平时的表现，这条选题翻倍的可能性较低。可常规排期；若内容本身很强，仍以人工判断为准。";
+
+    // 风险提示（按测试集三分位划分账号体量，与 audit_group_fairness.csv 同口径）
+    var q1 = P.account_terciles[0], q2 = P.account_terciles[1];
+    var g, risk;
+    if (hist <= q1) {
+      g = "小号组";
+      risk = "账号体量偏小。测试集里小号组误报率 91.7%——模型容易把小号选题判成“会爆”，这个高分务必人工复核，不要直接下结论。";
+    } else if (hist <= q2) {
+      g = "中号组";
+      risk = "账号体量中等。测试集里中号组误报率 40.8%、漏报率 40.0%，模型表现居中；请结合内容质量与账号近况一起判断。";
+    } else {
+      g = "大号组";
+      risk = "账号体量偏大。测试集里大号组 7 条正例全部漏报（召回为 0）——模型容易低估大号，且分数不宜跨账号比较。如果内容本身够强，请不要因为低分放弃。";
+    }
+    var rng = g === "小号组" ? "≤1,334.5" : (g === "中号组" ? "1,402.5–20,056" : "≥24,101");
+    $("riskGroup").textContent = g + "（历史中位 " + rng + "）";
+    $("riskText").textContent = risk;
+
+    // 依据：取绝对贡献最大的前 4 项
+    var sorted = contrib.slice().sort(function(a,b){ return Math.abs(b.val) - Math.abs(a.val); }).slice(0, 4);
+    var html = "";
+    sorted.forEach(function(it){
+      var up = it.val >= 0;
+      var dir = up ? "拉高分数" : "拉低分数";
+      var sign = up ? "+" : "−";
+      html += '<li><span class="why">' + esc(it.label) + ' · ' + dir + '</span>' +
+              '<b class="' + (up ? "up" : "down") + '">' + sign + Math.abs(it.val).toFixed(2) + '</b></li>';
+    });
+    $("basisList").innerHTML = html;
+  }
+
+  var pySeq = 0, pyCalls = 0;
+  function setPyState(text, ok){
+    var el = $("pyState");
+    if (!el) return;
+    el.textContent = text;
+    el.className = "py-live " + (ok ? "ok" : "err");
+  }
+  function collectInputs(){
+    var title = $("title").value.trim();
+    $("lenHint").textContent = Array.from(title).length + " 字";
+    return {
+      title: title,
+      hist: numVal("hist", 30000, 1),
+      hour: parseFloat(hourSel.value),
+      dur: numVal("dur", 180, 1),
+      cat: catSel.value,
+      track: $("track").value,
+      audience: $("audience").value,
+      emotion: $("emotion").value
+    };
+  }
+  function compute(){
+    var inp = collectInputs();
+    var seq = ++pySeq;
+    fetch("/api/predict", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(inp)
+    }).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(d){
+      if (seq !== pySeq) return;
+      pyCalls++;
+      applyResult(d.score, d.hit, d.contrib, inp.hist);
+      setPyState("⚡ Python 实时计算 · 第 " + pyCalls + " 次 · " + d.elapsed_ms.toFixed(1) + " ms · " + d.time, true);
+    }).catch(function(err){
+      if (seq !== pySeq) return;
+      computeLocal();
+      setPyState("⚠ 没连上 Python 服务（" + err.message + "），已退回网页本地计算；请双击桌面「实时打分网页」启动", false);
+    });
+  }
+
+  // 示例按钮
+  document.querySelectorAll(".ex").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var ex = EXAMPLES[parseInt(btn.dataset.ex, 10)];
+      $("title").value = ex.title;
+      $("hist").value = ex.hist;
+      hourSel.value = String(ex.hour);
+      $("dur").value = ex.dur;
+      catSel.value = ex.cat;
+      $("track").value = ex.track;
+      $("audience").value = ex.audience;
+      $("emotion").value = ex.emotion;
+      compute();
+    });
+  });
+  document.querySelectorAll("[data-hist]").forEach(function(btn){
+    btn.addEventListener("click", function(){ $("hist").value = btn.dataset.hist; compute(); });
+  });
+  document.querySelectorAll("[data-dur]").forEach(function(btn){
+    btn.addEventListener("click", function(){ $("dur").value = btn.dataset.dur; compute(); });
+  });
+  ["title","hist","dur","hour","category","track","audience","emotion"].forEach(function(id){
+    $(id).addEventListener("input", compute);
+    $(id).addEventListener("change", compute);
+  });
+
+  // 首屏：示例 A
+  $("title").value = EXAMPLES[0].title;
+  $("hist").value = EXAMPLES[0].hist;
+  compute();
+})();
+</script>
+</body>
+</html>
