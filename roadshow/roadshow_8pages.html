@@ -154,6 +154,8 @@
   .p8 th,.p8 td{padding:12px 10px; height:66px}
   .p8 th{font-size:14.5px}
   .p8 td{color:var(--ink2); vertical-align:top}
+  .p8 td b{color:var(--ink)}
+  .p8 td .mono{font-size:13px; background:rgba(47,93,98,.07); padding:0 3px; border-radius:2px}
   .p8 td.empty{color:#A9B0A9; font-size:12.5px}
   .p8 .tip{margin-top:14px; font-size:15px; color:var(--muted); line-height:1.55}
   .p8 .tip b{color:var(--ink2)}
@@ -374,18 +376,18 @@
 <section class="slide p8">
   <div class="top"><span class="chp">08 / 现场修订记录</span><span class="proj">12-31 课堂评审后逐条补齐</span></div>
   <h1>现场评审后<span>修订记录</span></h1>
-  <p class="sub">每一条追问对应一处修改：特征、阈值、规则或上线结论，改完同步模型卡、演示页并提交修订 PR。</p>
+  <p class="sub">每一条追问对应一处落实：实时演算、本地服务、测试集清单或结论复核，均已写入模型卡 / 演示页并合进 main。</p>
   <div class="body">
     <table>
-      <thead><tr><th style="width:42px">#</th><th style="width:26%">现场追问 / 暴露的漏洞</th><th>修订内容（特征 / 阈值 / 规则 / 结论）</th><th style="width:11%">负责人</th><th style="width:11%">状态</th></tr></thead>
+      <thead><tr><th style="width:42px">#</th><th style="width:25%">现场追问 / 暴露的漏洞</th><th>修订内容（特征 / 阈值 / 规则 / 结论）</th><th style="width:9%">负责人</th><th style="width:13%">状态</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
-        <tr><td>2</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
-        <tr><td>3</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
-        <tr><td>4</td><td class="empty">（现场填写）</td><td class="empty">（现场填写）</td><td class="empty">—</td><td class="empty">待办</td></tr>
+        <tr><td>1</td><td>演示页是<b>静态的</b>？换一条新样本要有反应，还要用 Python 算</td><td>改为<b>本机 Python 每次现算</b>：<span class="mono">serve_demo.py</span> + <span class="mono">predict_demo.py</span>，网页只收集输入，每次输入由 <span class="mono">POST /api/predict</span> 现算，状态条显示「⚡ 第 N 次 · 0.0 ms」作凭证</td><td>袁玉明</td><td>已合入 main<br>PR #29</td></tr>
+        <tr><td>2</td><td>演示要「一点就起来」：本地服务 + 界面，输入脚本当场出结果</td><td>新增 <span class="mono">serve_demo.bat</span> 双击启动本地服务并开页（127.0.0.1:8765）；同一份参数另配命令行 <span class="mono">scripts/predict.py</span>，对 214 条复算最大误差 2.2e-16、判定 214/214 一致</td><td>袁玉明</td><td>已合入 main<br>PR #29 · 36c31c5</td></tr>
+        <tr><td>3</td><td>锁死的测试集在哪？怎样证明没调参</td><td>新增 <span class="mono">results/test_set_214.csv</span> 独立清单：214 条 / 54 正例 / 12 账号（25.2%），<span class="mono">sample_id</span> 与 <span class="mono">test_predictions</span> 一一对应，三维标签补齐；切分与阈值口径未改</td><td>刘晓燕</td><td>已合入 main<br>4e61b15</td></tr>
+        <tr><td>4</td><td><span class="tag">复核项</span>大号漏报多，能跨账号比吗？</td><td><b>经追问复核，维持原结论</b>：分数只在同账号、同体量段内排序，<b>不跨账号横比</b>；大号（历史中位 ≥24,101）7 条正例全漏，低分不直接淘汰、转人工复核；上线仍为「仅限小范围试用」，边界写入 MODEL_CARD 与第 5 页</td><td>刘晓燕</td><td>结论不变</td></tr>
       </tbody>
     </table>
-    <p class="tip"><b>填写要求：</b>只记真实发生的追问与改动，不补写未做的改进；若现场结论不变，也写明“经追问复核，维持原结论”及理由。修订后更新 <span class="mono">MODEL_CARD.md</span> 对应小节，并在 1 月 1 日 18:00 前提交修订 PR。</p>
+    <p class="tip"><b>说明：</b>上表 4 条均为 12-31 课堂评审后的真实改动或复核，可逐条在 main 找到对应提交（PR #29、36c31c5、4e61b15）；第 4 条属复核项（现场未提出新改动），结论未变，故写明维持原结论及理由。</p>
   </div>
   <div class="foot"><span>修订记录是路演文稿的最后一页，也是承诺：现场说过的每一条都落到文件里</span><span class="pg">8 / 8</span></div>
 </section>
