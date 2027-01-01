@@ -70,6 +70,25 @@ py -3.12 scripts/predict.py --csv 新样本.csv
 
 输出包含：分数、是否过阈值 0.60、贡献最大的前 4 项、体量档位及对应的复核风险提示。已验证：用该脚本对 `results/test_set_214.csv` 的 214 条逐条复算，与 `results/test_predictions.csv` 中 `score_context_lr` 最大误差 2.2e-16，阈值判定 214/214 一致。`scripts/run_eval.py` 负责训练与全部评测，`scripts/predict.py` 负责对新样本出分，两者共用同一套参数口径。
 
+
+## 加分项：Python 实时演算演示（答辩后修订）
+
+线上静态页 `results/demo_estimator.html` 是纯前端离线版（浏览器本地算，便于 GitHub Pages 直接看）。答辩后老师要求“每次输入都用 Python 现算”，因此补了一套本地 Python 服务，与离线演示页同一模型公式、同一份参数（`results/demo_params.json`），页面与计算彻底分开：
+
+- `serve_demo.py` —— 本机 Python HTTP 服务（默认 `127.0.0.1:8765`）：`GET /` 返回网页，`POST /api/predict` 现算分数 / 判定 / 贡献项 / 风险提示，并在控制台逐次打印 `#N Python 实时计算 score=...`。
+- `predict_demo.py` —— 纯 Python 打分引擎（标准库，参数取自开发集 857 条训练结果，与离线页逐位一致）。
+- `results/demo_estimator_py.html` —— 与离线页同一套“剪报手记版 + 动效”样式，但只负责收集输入并 `fetch("/api/predict")`，分数全部由 Python 返回；页面状态条显示 `⚡ Python 实时计算 · 第 N 次 · 耗时 · 时间`；连不上服务时红字提示并退回本地兜底（仅断连兜底）。
+- `serve_demo.bat` —— Windows 一键启动（`%~dp0` 相对路径、自动找本机 `py`/`python`，不写死路径）。
+- `实时计算_验证说明.md` —— 验证步骤与“怎么证明不是网页自己算”的 checklist。
+
+```bash
+# Windows：双击 serve_demo.bat；或在本目录命令行
+python serve_demo.py
+# 浏览器自动打开 http://127.0.0.1:8765/ ，每改一次输入就向 Python 现算一次
+```
+
+验证时对照 `http://127.0.0.1:8765/api/predict` 的返回值、页面状态条与命令行输出三者数值一致（例如示例 A 返回 `score=0.9801, hit=true`）。
+
 ## 数据与隐私合规
 
 - 公开仓库只放脱敏表，不含 bvid、昵称、UID、主页链接或个人联系方式
